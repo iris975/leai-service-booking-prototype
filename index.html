@@ -1,0 +1,2640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>联想乐享 AI · 服务类产品任务化预约原型 V2</title>
+  <style>
+    :root {
+      --navy: #172b48;
+      --navy-2: #213b60;
+      --red: #e1251b;
+      --red-dark: #bd1b13;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e2e7ef;
+      --line-strong: #ced6e2;
+      --blue: #2367d1;
+      --blue-soft: #edf4ff;
+      --green: #0f8a61;
+      --green-soft: #eaf7f1;
+      --orange: #c66a12;
+      --orange-soft: #fff4e6;
+      --purple: #6941c6;
+      --purple-soft: #f3edff;
+      --shadow: 0 10px 30px rgba(21, 38, 66, .08);
+      --shadow-sm: 0 4px 14px rgba(21, 38, 66, .07);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(35, 103, 209, .25);
+      outline-offset: 2px;
+    }
+    svg { display: block; }
+
+    .app-shell { min-height: 100vh; display: flex; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 264px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      color: #edf3fc;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255,255,255,.08), transparent 26%),
+        linear-gradient(180deg, #162942 0%, #101f34 100%);
+      border-right: 1px solid rgba(255,255,255,.07);
+    }
+    .brand {
+      height: 72px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .brand-mark {
+      width: 34px; height: 34px;
+      border-radius: 11px;
+      display: grid; place-items: center;
+      background: var(--red);
+      color: white;
+      box-shadow: 0 8px 20px rgba(225, 37, 27, .34);
+    }
+    .brand-name { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+    .brand-sub { color: #9eb0c8; font-size: 11px; margin-top: 2px; }
+    .sidebar-scroll { flex: 1; overflow: auto; padding: 16px 12px; }
+    .new-chat {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      color: white;
+      border-radius: 12px;
+      height: 42px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .new-chat:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+    .side-label { margin: 22px 10px 8px; color: #8497b1; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .side-link {
+      width: 100%; border: 0; background: transparent;
+      color: #dce6f4; border-radius: 10px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 11px; margin: 2px 0; cursor: pointer; text-align: left;
+    }
+    .side-link:hover, .side-link.active { background: rgba(255,255,255,.1); color: white; }
+    .side-link .badge {
+      margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px;
+      display: grid; place-items: center; border-radius: 99px;
+      font-size: 11px; background: var(--red); color: white;
+    }
+    .history-item {
+      width: 100%; border: 0; background: transparent; color: #c6d3e4;
+      text-align: left; padding: 10px 11px; margin: 2px 0; border-radius: 10px;
+      cursor: pointer; font-size: 13px; line-height: 1.4;
+    }
+    .history-item:hover { background: rgba(255,255,255,.07); color: white; }
+    .history-item.active { background: rgba(255,255,255,.11); color: white; }
+    .history-time { display: block; margin-top: 3px; font-size: 11px; color: #8296b0; }
+    .sidebar-foot { padding: 14px 12px 18px; border-top: 1px solid rgba(255,255,255,.08); }
+    .proto-note {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .proto-note strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .proto-note span { display: block; color: #93a6be; font-size: 11px; line-height: 1.5; }
+    .reset-demo {
+      margin-top: 8px; padding: 0; border: 0; background: transparent; color: #ffb7b1;
+      font-size: 11px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .reset-demo:hover { color: white; }
+    .user-row { display: flex; align-items: center; gap: 10px; padding: 7px 5px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #ff6a5e, #d51d14); color: white; font-weight: 700; font-size: 13px;
+    }
+    .user-row strong { display: block; font-size: 12px; }
+    .user-row span { color: #8fa2ba; font-size: 11px; }
+
+    .main-area { margin-left: 264px; min-width: 0; flex: 1; min-height: 100vh; }
+    .topbar {
+      height: 68px; padding: 0 28px; background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 18px; position: sticky; top: 0; z-index: 20;
+    }
+    .top-nav { display: flex; align-items: center; gap: 6px; }
+    .top-nav button {
+      border: 0; background: transparent; color: var(--muted); padding: 8px 11px; border-radius: 9px;
+      font-size: 13px; cursor: pointer;
+    }
+    .top-nav button:hover { background: var(--surface-2); color: var(--text); }
+    .top-nav button.active { color: var(--navy); background: var(--blue-soft); font-weight: 700; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .prototype-tag {
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid #f1c8c5;
+      color: var(--red-dark); background: #fff7f6; border-radius: 99px; padding: 6px 10px;
+      font-size: 11px; font-weight: 700;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+      background: white; display: grid; place-items: center; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+
+    .chat-page { min-height: calc(100vh - 68px); display: flex; flex-direction: column; }
+    .chat-scroll { width: min(100%, 1040px); margin: 0 auto; padding: 34px 28px 160px; flex: 1; }
+    .welcome-card {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(35,103,209,.14), transparent 28%),
+        linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #dfe8f5; border-radius: 22px; padding: 24px 26px;
+      display: flex; gap: 18px; align-items: flex-start; margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .welcome-icon {
+      width: 48px; height: 48px; flex: 0 0 auto; border-radius: 15px;
+      background: var(--navy); color: white; display: grid; place-items: center;
+      box-shadow: 0 10px 22px rgba(23,43,72,.22);
+    }
+    .welcome-card h1 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.02em; }
+    .welcome-card p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 13px; }
+
+    .message-row { display: flex; gap: 12px; margin: 20px 0; }
+    .message-row.user { justify-content: flex-end; }
+    .message-avatar {
+      width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px;
+      display: grid; place-items: center; color: white; background: var(--navy);
+    }
+    .bubble {
+      max-width: min(720px, calc(100% - 48px)); border-radius: 17px;
+      padding: 14px 16px; font-size: 14px; line-height: 1.7;
+    }
+    .message-row.assistant .bubble {
+      background: white; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      border-top-left-radius: 5px;
+    }
+    .message-row.user .bubble {
+      background: var(--navy); color: white; border-top-right-radius: 5px;
+      box-shadow: 0 6px 16px rgba(23,43,72,.16);
+    }
+    .bubble strong { font-weight: 700; }
+    .bubble .muted { color: var(--muted); }
+
+    .service-section-title {
+      display: flex; align-items: end; justify-content: space-between; margin: 27px 0 12px;
+    }
+    .service-section-title h2 { margin: 0; font-size: 17px; }
+    .service-section-title span { font-size: 12px; color: var(--muted); }
+    .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .service-card {
+      position: relative; overflow: hidden; background: white; border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px; box-shadow: var(--shadow-sm);
+      transition: .22s ease;
+    }
+    .service-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #cdd8e8; }
+    .service-cover {
+      height: 112px; border-radius: 15px; margin-bottom: 15px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; padding: 18px;
+    }
+    .service-card.clean .service-cover { background: linear-gradient(135deg, #e9f3ff, #cfe2fb); color: #2259a9; }
+    .service-card.upgrade .service-cover { background: linear-gradient(135deg, #f2ecff, #e1d7ff); color: #5a37b4; }
+    .service-cover:after {
+      content: ""; position: absolute; width: 125px; height: 125px; border-radius: 50%;
+      right: -42px; top: -38px; background: rgba(255,255,255,.48);
+    }
+    .service-cover .big-icon {
+      width: 58px; height: 58px; border-radius: 18px; background: rgba(255,255,255,.72);
+      display: grid; place-items: center; position: relative; z-index: 1;
+      box-shadow: 0 8px 18px rgba(33,58,93,.12);
+    }
+    .cover-label {
+      position: relative; z-index: 1; text-align: right; font-weight: 750; font-size: 15px;
+    }
+    .cover-label small { display: block; margin-top: 3px; font-weight: 500; opacity: .72; font-size: 11px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px; border-radius: 99px;
+      padding: 5px 8px; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--muted);
+    }
+    .status-pill.success { background: var(--green-soft); color: var(--green); }
+    .status-pill.warning { background: var(--orange-soft); color: var(--orange); }
+    .status-pill.info { background: var(--blue-soft); color: var(--blue); }
+    .status-pill.purple { background: var(--purple-soft); color: var(--purple); }
+    .service-card h3 { margin: 11px 0 5px; font-size: 17px; }
+    .service-card .desc { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; min-height: 38px; }
+    .service-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 15px; }
+    .meta-chip {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #516073;
+      background: var(--surface-2); border: 1px solid #e8ecf3; border-radius: 8px; padding: 5px 7px;
+    }
+    .service-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .price { font-size: 21px; font-weight: 800; color: var(--red); }
+    .price small { color: var(--muted); font-size: 11px; font-weight: 500; }
+    .btn {
+      border: 1px solid var(--line-strong); background: white; border-radius: 11px;
+      padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #aeb9ca; }
+    .btn.primary { border-color: var(--red); background: var(--red); color: white; }
+    .btn.primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+    .btn.dark { background: var(--navy); border-color: var(--navy); color: white; }
+    .btn.ghost { background: var(--surface-2); border-color: transparent; }
+    .btn.large { padding: 12px 19px; font-size: 14px; border-radius: 12px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .task-stack { display: grid; gap: 16px; margin-top: 18px; }
+    .scenario-switch {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px;
+      background: #efe7f2; border: 1px solid #e1d4e7;
+    }
+    .scenario-switch button {
+      border: 0; background: transparent; color: #746a79; border-radius: 9px;
+      padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .scenario-switch button.active {
+      color: #fff; background: var(--brand-gradient); box-shadow: 0 4px 12px rgba(140, 29, 73, .18);
+    }
+    .appointment-order-switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 2px; color: var(--muted); font-size: 11px;
+    }
+    .service-family-switch {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+      background: #f0e8f3; border: 1px solid #e1d4e7;
+    }
+    .service-family-switch button {
+      border: 0; background: transparent; color: #746a79; border-radius: 9px;
+      padding: 7px 11px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .service-family-switch button.active {
+      color: #fff; background: var(--brand-gradient); box-shadow: 0 4px 12px rgba(140, 29, 73, .18);
+    }
+    .remote-task-sheet { border-color: #cfe7db; }
+    .remote-task-sheet .task-sheet-head {
+      background: linear-gradient(135deg, #f7fcfa 0%, #eaf7f1 100%);
+      border-bottom-color: #d6ece2;
+    }
+    .remote-task-sheet .icon-tile { background: var(--green-soft); color: var(--green); }
+    .entitlement-task-sheet { border-color: #dfd0ef; }
+    .entitlement-task-sheet .task-sheet-head {
+      background: linear-gradient(135deg, #fdf9ff 0%, #f3ecff 100%);
+      border-bottom-color: #e6d9f3;
+    }
+    .entitlement-task-sheet .icon-tile { background: var(--purple-soft); color: var(--purple); }
+    .flow-card { width: min(100%, 980px); }
+    .flow-image { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .flow-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .flow-legend span { font-size: 11px; padding: 6px 9px; border-radius: 8px; font-weight: 600; }
+    .flow-legend .appt { background: var(--blue-soft); color: var(--navy); }
+    .flow-legend .remote { background: var(--green-soft); color: var(--green); }
+    .flow-legend .ent { background: var(--purple-soft); color: var(--purple); }
+    .coverage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0; }
+    .coverage-item { background: #fbf8fd; border: 1px solid #eee3f2; border-radius: 11px; padding: 11px; font-size: 12px; }
+    .coverage-item small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 4px; }
+    .reason-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+    .reason-chip {
+      border: 1px solid var(--line); background: white; color: #655c6b; border-radius: 99px;
+      padding: 8px 11px; font-size: 12px; cursor: pointer;
+    }
+    .reason-chip:hover { border-color: #cbb8d3; }
+    .reason-chip.selected { border-color: var(--navy); background: var(--blue-soft); color: var(--navy); font-weight: 700; }
+    .cancel-demo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .cancel-demo-row > span { color: var(--muted); font-size: 11px; }
+    .cancel-failed {
+      display: flex; gap: 12px; align-items: flex-start; padding: 13px;
+      border: 1px solid #f1c6c2; background: var(--red-fill, #fceceb); color: #9f2f28;
+      border-radius: 13px; margin-top: 14px; font-size: 12px; line-height: 1.55;
+    }
+    .task-sheet,
+    .upgrade-panel {
+      background: white; border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .task-sheet { border-color: #cfe0f6; }
+    .task-sheet-head {
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #f4f8fe 0%, #edf4ff 100%);
+      border-bottom: 1px solid #dce8f8;
+      display: flex; align-items: flex-start; gap: 13px;
+    }
+    .task-sheet-head .icon-tile { width: 46px; height: 46px; border-radius: 14px; }
+    .task-sheet-head h3 { margin: 1px 0 4px; font-size: 18px; }
+    .task-sheet-head p { margin: 0; color: #5e7088; font-size: 12px; line-height: 1.55; }
+    .task-sheet-head .status-pill { margin-left: auto; flex: 0 0 auto; }
+    .task-sheet-body { padding: 18px; }
+    .task-facts {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 16px;
+    }
+    .task-fact {
+      padding: 11px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid #e8edf4; min-width: 0;
+    }
+    .task-fact small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; margin-bottom: 5px; }
+    .task-fact strong { display: block; font-size: 12px; line-height: 1.45; }
+    .task-progress {
+      display: flex; align-items: center; gap: 7px; color: #79879a; font-size: 11px;
+      padding: 10px 12px; border-radius: 11px; background: #fbfcfe; border: 1px dashed #d6dfeb;
+    }
+    .task-progress .dot { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #e9eef5; color: #68778b; font-size: 9px; font-weight: 800; }
+    .task-progress .dot.active { background: var(--navy); color: white; }
+    .task-progress .line { width: 18px; height: 1px; background: #d7dfea; }
+    .task-sheet-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 15px;
+    }
+    .upgrade-panel-head {
+      padding: 15px 18px; display: flex; align-items: flex-start; gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #faf8ff 0%, #f4efff 100%);
+    }
+    .upgrade-panel-head h3 { margin: 1px 0 3px; font-size: 17px; }
+    .upgrade-panel-head p { margin: 0; color: #69748a; font-size: 12px; }
+    .upgrade-panel-head .status-pill { margin-left: auto; }
+    .upgrade-panel-body { padding: 15px 18px 18px; }
+    .upgrade-table {
+      border: 1px solid var(--line); border-radius: 13px; overflow: hidden; background: white;
+    }
+    .upgrade-row {
+      display: grid; grid-template-columns: 1.35fr 1.2fr .8fr .8fr .8fr;
+      align-items: center; min-height: 46px; width: 100%;
+    }
+    .upgrade-head {
+      background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 700;
+      padding: 0 12px; border-bottom: 1px solid var(--line);
+    }
+    button.upgrade-row {
+      border: 0; border-bottom: 1px solid #edf0f5; background: white; padding: 0 12px;
+      text-align: left; cursor: pointer; font-size: 12px;
+    }
+    button.upgrade-row:last-child { border-bottom: 0; }
+    button.upgrade-row:hover { background: #f7f9fd; }
+    .upgrade-row strong { font-size: 12px; }
+    .upgrade-row .ok { color: var(--green); font-weight: 700; }
+    .upgrade-row .cost { color: var(--red); font-weight: 800; }
+    .upgrade-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 13px;
+    }
+    .upgrade-foot span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .assistant-coach {
+      margin-bottom: 12px; padding: 11px 12px; border-radius: 12px; background: var(--navy);
+      color: white; font-size: 11px; line-height: 1.55;
+    }
+    .assistant-coach strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .inline-fulfillment {
+      margin-top: 18px; background: white; border: 1px solid #cfe7db; border-radius: 20px;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .inline-fulfillment-head {
+      padding: 14px 17px; background: var(--green-soft); color: #14674c; font-weight: 700;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .inline-fulfillment-head .status-pill { margin-left: auto; }
+    .inline-fulfillment-body { padding: 17px; }
+    .inline-fulfillment-body h3 { margin: 0 0 5px; font-size: 17px; }
+    .inline-fulfillment-body > p { margin: 0; color: var(--muted); font-size: 12px; }
+    .inline-timeline {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0;
+      position: relative;
+    }
+    .inline-timeline:before { content: ""; position: absolute; top: 10px; left: 16%; right: 16%; height: 1px; background: #dde4ed; }
+    .inline-step { position: relative; z-index: 1; text-align: center; }
+    .inline-step .dot { width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 7px; background: #e9edf3; color: #7d8999; border: 2px solid white; box-shadow: 0 0 0 1px #d9e0ea; }
+    .inline-step.done .dot,
+    .inline-step.active .dot { background: var(--green); color: white; box-shadow: 0 0 0 1px var(--green); }
+    .inline-step.active .dot { background: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+    .inline-step strong { display: block; font-size: 11px; }
+    .inline-step span { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    .reservation-chat-card {
+      margin-top: 20px; background: white; border: 1px solid #cfe7db; border-radius: 18px;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .reservation-chat-head {
+      padding: 13px 16px; background: var(--green-soft); display: flex; align-items: center; gap: 10px;
+      color: #12684b; font-weight: 700;
+    }
+    .reservation-chat-body { padding: 16px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+    .reservation-chat-body h3 { margin: 0 0 6px; font-size: 16px; }
+    .reservation-chat-body p { margin: 0; color: var(--muted); font-size: 12px; }
+    .reservation-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    .composer-wrap {
+      position: fixed; left: 264px; right: 0; bottom: 0; z-index: 15;
+      padding: 18px 28px 22px;
+      background: linear-gradient(180deg, rgba(243,245,248,0), var(--bg) 28%);
+    }
+    .composer { width: min(100%, 920px); margin: 0 auto; }
+    .suggestions { display: flex; gap: 8px; margin-bottom: 9px; overflow-x: auto; padding: 2px; }
+    .suggestion {
+      white-space: nowrap; border: 1px solid var(--line); background: rgba(255,255,255,.92);
+      color: #536176; border-radius: 99px; padding: 7px 11px; font-size: 12px; cursor: pointer;
+    }
+    .suggestion:hover { border-color: #aebcd2; color: var(--navy); }
+    .composer-box {
+      display: flex; align-items: flex-end; gap: 10px; background: white; border: 1px solid var(--line-strong);
+      border-radius: 17px; padding: 10px 10px 10px 15px; box-shadow: 0 10px 30px rgba(21,38,66,.11);
+    }
+    .composer-box textarea {
+      flex: 1; resize: none; border: 0; outline: none; min-height: 24px; max-height: 96px;
+      padding: 5px 0; line-height: 1.5; background: transparent; color: var(--text);
+    }
+    .send-btn {
+      width: 38px; height: 38px; border: 0; border-radius: 12px; background: var(--red);
+      color: white; display: grid; place-items: center; cursor: pointer;
+    }
+    .send-btn:hover { background: var(--red-dark); }
+
+    .booking-page { min-height: calc(100vh - 68px); padding-bottom: 40px; }
+    .taskbar {
+      min-height: 72px; padding: 14px 28px; background: white; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .back-btn {
+      border: 1px solid var(--line); background: white; border-radius: 10px; width: 38px; height: 38px;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .task-title { min-width: 0; }
+    .task-title h1 { margin: 0; font-size: 17px; }
+    .task-title span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .task-badges { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .booking-layout {
+      width: min(100%, 1240px); margin: 0 auto; padding: 25px 28px 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px;
+    }
+    .stepper {
+      background: white; border: 1px solid var(--line); border-radius: 15px; padding: 14px 18px;
+      display: flex; align-items: center; margin-bottom: 18px; box-shadow: var(--shadow-sm);
+    }
+    .step-item { display: flex; align-items: center; gap: 8px; color: #8a96a8; min-width: 0; }
+    .step-item button {
+      border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 8px;
+      color: inherit; cursor: default; min-width: 0;
+    }
+    .step-item.done button, .step-item.active button { cursor: pointer; }
+    .step-dot {
+      width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; background: #eef1f5; color: #7a8698;
+    }
+    .step-item.active { color: var(--navy); font-weight: 700; }
+    .step-item.active .step-dot { background: var(--navy); color: white; box-shadow: 0 5px 12px rgba(23,43,72,.2); }
+    .step-item.done { color: var(--green); font-weight: 700; }
+    .step-item.done .step-dot { background: var(--green); color: white; }
+    .step-name { font-size: 12px; white-space: nowrap; }
+    .step-line { flex: 1; height: 1px; background: var(--line); margin: 0 10px; min-width: 16px; }
+
+    .form-card, .summary-card, .success-card, .tracking-card {
+      background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm);
+    }
+    .form-card { padding: 22px; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .card-block {
+      border: 1px solid var(--line); border-radius: 14px; padding: 15px; margin: 12px 0;
+      background: white;
+    }
+    .order-block { display: flex; align-items: center; gap: 13px; }
+    .icon-tile {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto;
+      background: var(--blue-soft); color: var(--blue);
+    }
+    .icon-tile.green { background: var(--green-soft); color: var(--green); }
+    .icon-tile.orange { background: var(--orange-soft); color: var(--orange); }
+    .icon-tile.purple { background: var(--purple-soft); color: var(--purple); }
+    .block-main { min-width: 0; flex: 1; }
+    .block-main strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .block-main span { display: block; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .subhead { margin: 18px 0 9px; font-size: 13px; font-weight: 700; }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .option-card {
+      border: 1px solid var(--line); background: white; border-radius: 13px; padding: 12px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+      transition: .18s ease; min-width: 0;
+    }
+    .option-card:hover { border-color: #b8c4d5; background: #fcfdff; }
+    .option-card.selected { border-color: var(--navy); background: #f7faff; box-shadow: 0 0 0 2px rgba(23,43,72,.07); }
+    .option-card.disabled { opacity: .48; cursor: not-allowed; background: #f8f9fb; }
+    .radio {
+      width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #a9b4c3; flex: 0 0 auto;
+      display: grid; place-items: center;
+    }
+    .option-card.selected .radio { border-color: var(--navy); }
+    .option-card.selected .radio:after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--navy); }
+    .option-content { min-width: 0; flex: 1; }
+    .option-content strong { display: block; font-size: 12px; }
+    .option-content span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.4; }
+    .option-price { font-size: 12px; font-weight: 800; color: var(--red); white-space: nowrap; }
+    .eligibility {
+      display: flex; gap: 12px; align-items: flex-start; border: 1px solid #cbe9dd; background: var(--green-soft);
+      border-radius: 13px; padding: 13px; margin-top: 13px; color: #145f47;
+    }
+    .eligibility.info { border-color: #cbdaf4; background: var(--blue-soft); color: #245da9; }
+    .eligibility strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .eligibility span { display: block; font-size: 11px; line-height: 1.5; opacity: .86; }
+    .store-list { display: grid; gap: 9px; }
+    .store-card {
+      display: flex; align-items: center; gap: 11px; border: 1px solid var(--line);
+      border-radius: 13px; padding: 12px; background: white; cursor: pointer; text-align: left;
+    }
+    .store-card.selected { border-color: var(--navy); background: #f7faff; }
+    .store-distance { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .address-card { display: flex; gap: 11px; align-items: flex-start; border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
+    .address-card strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .address-card span { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .date-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 10px 0 18px; }
+    .date-card {
+      border: 1px solid var(--line); background: white; border-radius: 13px; padding: 10px 7px;
+      text-align: center; cursor: pointer;
+    }
+    .date-card:hover { border-color: #b8c4d5; }
+    .date-card.selected { border-color: var(--navy); background: var(--navy); color: white; }
+    .date-card small { display: block; opacity: .7; font-size: 10px; }
+    .date-card strong { display: block; font-size: 13px; margin: 5px 0 2px; }
+    .date-card span { font-size: 10px; opacity: .68; }
+    .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .slot-btn {
+      border: 1px solid var(--line); border-radius: 11px; background: white; padding: 11px 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .slot-btn:hover:not(:disabled) { border-color: #aab8cc; }
+    .slot-btn.selected { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .slot-btn:disabled { color: #a9b2c0; background: #f4f6f8; cursor: not-allowed; text-decoration: line-through; }
+    .confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .confirm-item { border: 1px solid var(--line); border-radius: 13px; padding: 13px; background: white; min-width: 0; }
+    .confirm-item small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 5px; }
+    .confirm-item strong { display: block; font-size: 12px; line-height: 1.45; word-break: break-word; }
+    .confirm-item button { border: 0; background: transparent; color: var(--blue); font-size: 11px; cursor: pointer; padding: 0; margin-top: 7px; }
+    .consent-row {
+      display: flex; gap: 9px; align-items: flex-start; margin-top: 14px; padding: 12px;
+      background: var(--surface-2); border-radius: 12px; color: var(--muted); font-size: 11px; line-height: 1.5;
+      cursor: pointer;
+    }
+    .consent-row input { margin-top: 2px; accent-color: var(--navy); }
+
+    .summary-card { padding: 18px; position: sticky; top: 91px; align-self: start; }
+    .summary-card h3 { margin: 0 0 3px; font-size: 15px; }
+    .summary-card .sub { color: var(--muted); font-size: 11px; margin-bottom: 15px; }
+    .summary-service {
+      display: flex; gap: 10px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .summary-icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
+    .summary-service strong { display: block; font-size: 13px; }
+    .summary-service span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .summary-rows { padding: 12px 0 5px; }
+    .summary-row { display: flex; justify-content: space-between; gap: 15px; padding: 6px 0; font-size: 11px; }
+    .summary-row span { color: var(--muted); }
+    .summary-row strong { text-align: right; font-size: 11px; line-height: 1.45; }
+    .summary-total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; display: flex; justify-content: space-between; align-items: end; }
+    .summary-total span { color: var(--muted); font-size: 11px; }
+    .summary-total strong { color: var(--red); font-size: 20px; }
+    .architecture-note {
+      margin-top: 14px; border-radius: 13px; padding: 12px; background: var(--blue-soft);
+      border: 1px solid #d7e4f8; color: #2a5a9a;
+    }
+    .architecture-note strong { display: block; font-size: 11px; margin-bottom: 4px; }
+    .architecture-note span { display: block; color: #58749a; font-size: 10px; line-height: 1.55; }
+    .form-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line);
+    }
+    .form-actions .hint { color: var(--muted); font-size: 11px; }
+    .form-actions .right { display: flex; gap: 9px; margin-left: auto; }
+
+    .success-page { width: min(100%, 980px); margin: 0 auto; padding: 36px 28px 70px; }
+    .success-card { padding: 36px; text-align: center; overflow: hidden; }
+    .success-mark {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px;
+      display: grid; place-items: center; color: white; background: var(--green);
+      box-shadow: 0 14px 30px rgba(15, 138, 97, .25);
+      animation: pop .45s ease both;
+    }
+    .success-card h1 { margin: 0 0 7px; font-size: 24px; }
+    .success-card > p { margin: 0; color: var(--muted); font-size: 13px; }
+    .booking-number {
+      display: inline-flex; align-items: center; gap: 8px; margin: 17px 0 23px; padding: 8px 12px;
+      border-radius: 10px; background: var(--surface-2); color: #526074; font-size: 12px;
+    }
+    .success-details {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left;
+      margin-top: 20px;
+    }
+    .success-detail { background: var(--surface-2); border: 1px solid #e8ecf3; border-radius: 13px; padding: 13px; }
+    .success-detail small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 5px; }
+    .success-detail strong { display: block; font-size: 12px; line-height: 1.45; }
+    .success-actions { display: flex; justify-content: center; gap: 10px; margin-top: 25px; }
+    .success-progress { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .timeline {
+      display: grid; grid-template-columns: repeat(4, 1fr); position: relative; text-align: center;
+      margin-top: 18px;
+    }
+    .timeline:before {
+      content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 11px; height: 2px; background: #e4e9f0;
+    }
+    .timeline-step { position: relative; z-index: 1; }
+    .timeline-dot {
+      width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center;
+      background: #e9edf3; color: #7e899a; border: 3px solid white; box-shadow: 0 0 0 1px #dfe4ec;
+    }
+    .timeline-step.active .timeline-dot { background: var(--navy); color: white; box-shadow: 0 0 0 1px var(--navy); }
+    .timeline-step.done .timeline-dot { background: var(--green); color: white; box-shadow: 0 0 0 1px var(--green); }
+    .timeline-step strong { display: block; font-size: 11px; }
+    .timeline-step span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
+
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 60; background: rgba(11, 24, 43, .48);
+      backdrop-filter: blur(3px); padding: 22px; display: grid; place-items: center;
+      animation: fade-in .2s ease both;
+    }
+    .tracking-card { width: min(100%, 690px); max-height: 90vh; overflow: auto; padding: 22px; }
+    .modal-head { display: flex; align-items: flex-start; gap: 12px; }
+    .modal-head h2 { margin: 0; font-size: 19px; }
+    .modal-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .modal-close { margin-left: auto; width: 34px; height: 34px; border: 1px solid var(--line); background: white; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+    .tracking-summary {
+      margin: 18px 0; padding: 14px; border-radius: 14px; background: var(--surface-2);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .tracking-status-control { margin-top: 18px; padding: 14px; border-radius: 14px; border: 1px dashed #cbd5e2; }
+    .tracking-status-control > span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 9px; }
+    .segmented { display: flex; gap: 7px; flex-wrap: wrap; }
+    .segmented button { border: 1px solid var(--line); background: white; border-radius: 9px; padding: 8px 11px; font-size: 12px; cursor: pointer; }
+    .segmented button.active { background: var(--navy); color: white; border-color: var(--navy); }
+    .tracking-actions { display: flex; align-items: center; gap: 9px; margin-top: 18px; }
+    .tracking-actions .right { margin-left: auto; }
+
+    .toast {
+      position: fixed; z-index: 90; left: 50%; bottom: 32px; transform: translate(-50%, 20px);
+      background: #172033; color: white; padding: 11px 15px; border-radius: 11px;
+      font-size: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.22); opacity: 0;
+      transition: .25s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .processing {
+      position: fixed; inset: 0; z-index: 70; background: rgba(15, 27, 45, .45);
+      display: grid; place-items: center; backdrop-filter: blur(3px);
+    }
+    .processing-box {
+      background: white; border-radius: 18px; padding: 24px 28px; min-width: 260px;
+      text-align: center; box-shadow: 0 18px 45px rgba(12,29,53,.24);
+    }
+    .spinner {
+      width: 34px; height: 34px; margin: 0 auto 12px; border-radius: 50%;
+      border: 3px solid #e5e9f0; border-top-color: var(--red); animation: spin .8s linear infinite;
+    }
+    .processing-box strong { display: block; font-size: 14px; }
+    .processing-box span { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+    @keyframes pop { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (max-width: 1050px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; order: -1; }
+      .summary-card .summary-rows { display: none; }
+      .architecture-note { display: none; }
+      .service-grid { grid-template-columns: 1fr; }
+      .task-facts { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main-area { margin-left: 0; }
+      .composer-wrap { left: 0; }
+      .top-nav { display: none; }
+      .topbar { padding: 0 18px; }
+      .chat-scroll, .booking-layout { padding-left: 18px; padding-right: 18px; }
+      .taskbar { padding: 12px 18px; }
+      .task-badges .prototype-tag { display: none; }
+    }
+    @media (max-width: 640px) {
+      .topbar { height: 58px; }
+      .chat-page, .booking-page { min-height: calc(100vh - 58px); }
+      .chat-scroll { padding-top: 20px; padding-bottom: 165px; }
+      .welcome-card { padding: 18px; }
+      .welcome-icon { width: 40px; height: 40px; }
+      .welcome-card h1 { font-size: 18px; }
+      .option-grid, .confirm-grid, .success-details { grid-template-columns: 1fr; }
+      .task-sheet-head, .upgrade-panel-head { align-items: flex-start; }
+      .task-sheet-head .status-pill, .upgrade-panel-head .status-pill { display: none; }
+      .service-section-title { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .service-family-switch { width: 100%; overflow-x: auto; }
+      .service-family-switch button { flex: 1; }
+      .task-sheet-actions, .upgrade-foot { align-items: stretch; flex-direction: column; }
+      .task-sheet-actions .btn, .upgrade-foot .btn { width: 100%; }
+      .upgrade-row { grid-template-columns: 1.15fr 1fr .72fr .72fr .72fr; padding-left: 8px; padding-right: 8px; }
+      .upgrade-row > * { font-size: 10px; }
+      .coverage-grid { grid-template-columns: 1fr; }
+      .date-grid { grid-template-columns: repeat(2, 1fr); }
+      .slot-grid { grid-template-columns: repeat(2, 1fr); }
+      .stepper { overflow-x: auto; }
+      .step-line { min-width: 24px; }
+      .task-badges { display: none; }
+      .success-card { padding: 25px 17px; }
+      .success-actions { flex-direction: column; }
+      .reservation-chat-body { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr 1fr; gap: 16px 0; }
+      .timeline:before { display: none; }
+      .modal-mask { padding: 10px; }
+      .tracking-card { padding: 17px; }
+      .segmented { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+
+    /* Visual alignment with the current 联想乐享 AI web experience */
+    :root {
+      --navy: #4d144a;
+      --navy-2: #6f205b;
+      --red: #e0262f;
+      --red-dark: #b8252e;
+      --bg: #f6f2f8;
+      --surface: #ffffff;
+      --surface-2: #fbf8fc;
+      --text: #1f1822;
+      --muted: #756d7b;
+      --line: #e8dfec;
+      --line-strong: #d8c9de;
+      --blue: #5b1452;
+      --blue-soft: #f3e9f5;
+      --green: #13855f;
+      --green-soft: #eaf7f1;
+      --orange: #c36a18;
+      --orange-soft: #fff4e8;
+      --purple: #6f3db6;
+      --purple-soft: #f3ecff;
+      --shadow: 0 12px 34px rgba(77, 20, 74, .1);
+      --shadow-sm: 0 5px 18px rgba(77, 20, 74, .07);
+      --brand-gradient: linear-gradient(90deg, #4d144a 0%, #7c194b 34%, #b8252e 72%, #ed2733 100%);
+    }
+    body {
+      background:
+        radial-gradient(900px 420px at 82% -12%, rgba(196, 66, 113, .1), transparent 62%),
+        linear-gradient(180deg, #fbf9fc 0%, var(--bg) 44%, #f8f5fa 100%);
+      color: var(--text);
+    }
+    .sidebar {
+      background: rgba(255, 255, 255, .86);
+      color: #342d37;
+      border-right: 1px solid var(--line);
+      box-shadow: 10px 0 34px rgba(77, 20, 74, .045);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      height: 82px;
+      padding: 0 17px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 5px;
+      border-bottom: 1px solid var(--line);
+    }
+    .leai-logo { width: 148px; height: auto; display: block; }
+    .brand-sub { color: #8b8090; font-size: 10px; letter-spacing: .04em; margin-top: 2px; }
+    .sidebar-scroll { padding-top: 15px; }
+    .new-chat {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 12px rgba(77, 20, 74, .05);
+    }
+    .new-chat:hover { background: var(--blue-soft); border-color: #d8c6df; }
+    .side-label { color: #948a99; }
+    .side-link { color: #5e5564; }
+    .side-link:hover, .side-link.active { background: var(--blue-soft); color: var(--navy); }
+    .side-link .badge { background: var(--brand-gradient); }
+    .history-item { color: #6f6675; }
+    .history-item:hover { background: var(--surface-2); color: var(--navy); }
+    .history-item.active { background: var(--blue-soft); color: var(--navy); font-weight: 600; }
+    .history-time { color: #9b919f; }
+    .sidebar-foot { border-top-color: var(--line); }
+    .proto-note { background: #fff; border-color: var(--line); }
+    .proto-note strong { color: var(--navy); }
+    .proto-note span { color: #84798a; }
+    .reset-demo { color: #7c245f; }
+    .reset-demo:hover { color: var(--red-dark); }
+    .user-row strong { color: var(--text); }
+    .user-row span { color: #918796; }
+    .avatar { background: var(--brand-gradient); }
+    .topbar {
+      background: rgba(255, 255, 255, .88);
+      border-bottom-color: var(--line);
+      box-shadow: 0 4px 22px rgba(77, 20, 74, .035);
+    }
+    .top-nav button { color: #746b79; }
+    .top-nav button:hover { background: var(--surface-2); color: var(--navy); }
+    .top-nav button.active { color: var(--navy); background: var(--blue-soft); font-weight: 600; }
+    .prototype-tag { color: var(--navy); border-color: #e4d3e9; background: #fcf8fd; }
+    .welcome-card {
+      background:
+        radial-gradient(circle at 88% 8%, rgba(209, 67, 120, .12), transparent 28%),
+        radial-gradient(circle at 68% 100%, rgba(77, 20, 74, .07), transparent 32%),
+        linear-gradient(135deg, #ffffff 0%, #fcf8fd 100%);
+      border-color: #e8ddec;
+      box-shadow: 0 8px 26px rgba(77, 20, 74, .07);
+    }
+    .welcome-icon { background: var(--brand-gradient); box-shadow: 0 10px 24px rgba(154, 30, 72, .24); }
+    .welcome-card h1 { color: #271d2b; }
+    .message-avatar { background: var(--brand-gradient); }
+    .message-row.user .bubble { background: var(--brand-gradient); box-shadow: 0 8px 20px rgba(119, 29, 76, .18); }
+    .message-row.assistant .bubble { border-color: var(--line); box-shadow: 0 5px 18px rgba(77,20,74,.06); }
+    .btn { border-color: var(--line-strong); color: #403642; }
+    .btn:hover { border-color: #c6b3cf; box-shadow: 0 5px 14px rgba(77,20,74,.06); }
+    .btn.primary {
+      border-color: transparent;
+      background: var(--brand-gradient);
+      color: #fff;
+      box-shadow: 0 7px 18px rgba(154, 30, 72, .2);
+    }
+    .btn.primary:hover { background: linear-gradient(90deg, #43123f, #a41c4e 60%, #e04e2b); border-color: transparent; }
+    .btn.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn.ghost { background: var(--surface-2); border-color: transparent; color: #665d6b; }
+    .task-sheet { border-color: #e3d6e9; }
+    .task-sheet-head {
+      background: linear-gradient(135deg, #fdfaff 0%, #f6edf9 100%);
+      border-bottom-color: #eadff0;
+    }
+    .task-sheet-head p { color: #7d7283; }
+    .task-fact { background: #fcf9fd; border-color: #eee4f1; }
+    .task-progress { background: #fdfbfe; border-color: #e3d7e8; }
+    .task-progress .dot { background: #efe7f2; color: #796e7f; }
+    .task-progress .dot.active { background: var(--navy); color: #fff; }
+    .upgrade-panel { border-color: #e7dcf0; }
+    .upgrade-panel-head { background: linear-gradient(135deg, #fdfaff 0%, #f5edf9 100%); }
+    .upgrade-panel-head p { color: #7d7283; }
+    .upgrade-head { background: #fbf8fc; }
+    button.upgrade-row:hover { background: #fbf7fd; }
+    .composer-wrap { background: linear-gradient(180deg, rgba(246,242,248,0), var(--bg) 30%); }
+    .suggestion { background: rgba(255,255,255,.95); border-color: var(--line); color: #6d6372; }
+    .suggestion:hover { border-color: #cebdd6; color: var(--navy); background: #fcf8fd; }
+    .composer-box { border-color: var(--line-strong); box-shadow: 0 10px 30px rgba(77,20,74,.1); }
+    .composer-box:focus-within { border-color: #bca6c6; box-shadow: 0 12px 34px rgba(77,20,74,.13); }
+    .send-btn { background: var(--brand-gradient); box-shadow: 0 6px 16px rgba(154, 30, 72, .2); }
+    .send-btn:hover { background: linear-gradient(90deg, #43123f, #a41c4e 60%, #e04e2b); }
+    .taskbar { border-bottom-color: var(--line); }
+    .back-btn, .icon-btn { border-color: var(--line); }
+    .form-card, .summary-card, .success-card, .tracking-card { border-color: var(--line); }
+    .icon-tile { background: var(--blue-soft); color: var(--navy); }
+    .assistant-coach { background: var(--brand-gradient); box-shadow: 0 7px 18px rgba(129, 31, 77, .16); }
+    .option-card:hover, .store-card:hover, .date-card:hover, .slot-btn:hover:not(:disabled) { border-color: #ccb9d4; background: #fdfbfe; }
+    .option-card.selected, .store-card.selected { border-color: var(--navy); background: #fcf8fd; box-shadow: 0 0 0 2px rgba(77,20,74,.07); }
+    .option-card.selected .radio { border-color: var(--navy); }
+    .option-card.selected .radio:after { background: var(--navy); }
+    .date-card.selected { border-color: var(--navy); background: var(--brand-gradient); color: white; }
+    .slot-btn.selected { border-color: var(--navy); background: var(--blue-soft); color: var(--navy); }
+    .consent-row input { accent-color: var(--navy); }
+    .success-mark { background: linear-gradient(135deg, #4d144a, #b8252e); box-shadow: 0 14px 30px rgba(127, 28, 84, .24); }
+    .inline-fulfillment { border-color: #e3d6e9; }
+    .inline-fulfillment-head { background: #fbf7fd; color: var(--navy); }
+    .inline-step.done .dot { background: var(--brand-gradient); box-shadow: 0 0 0 1px #7c194b; }
+    .inline-step.active .dot { background: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+    .segmented button.active { background: var(--navy); border-color: var(--navy); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const ICONS = {
+      spark: '<path d="M12 2l1.7 5.3L19 9l-5.3 1.7L12 16l-1.7-5.3L5 9l5.3-1.7L12 2Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      chat: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/>',
+      package: '<path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+      pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+      arrowRight: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+      arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+      check: '<path d="M20 6L9 17l-5-5"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+      fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-7 5-7 2 2 2 6-1 8-1 .6-2.5 1-4 1"/><path d="M14 12c4 0 7 2 7 5-2 2-6 2-8-1-.6-1-1-2.5-1-4"/><path d="M12 14c0 4-2 7-5 7-2-2-2-6 1-8 1-.6 2.5-1 4-1"/><path d="M10 12c-4 0-7-2-7-5 2-2 6-2 8 1 .6 1 1 2.5 1 4"/>',
+      chip: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/><rect x="10" y="10" width="4" height="4" rx="1"/>',
+      store: '<path d="M3 10h18L19 4H5l-2 6Z"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
+      home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+      edit: '<path d="m12 20 9-9-4-4-9 9-1 5 5-1Z"/><path d="m14 8 4 4"/>',
+      eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+      x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+      refresh: '<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>',
+      map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
+      clockSmall: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>',
+      headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M20 19a3 3 0 0 1-3 3h-3"/>'
+    };
+
+    function icon(name, size = 18, stroke = 1.8) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.info}</svg>`;
+    }
+
+    const SERVICES = {
+      clean: {
+        id: "clean",
+        name: "深度清灰保养服务",
+        shortName: "清灰保养",
+        price: 99,
+        priceLabel: "¥99 起",
+        duration: "约 60 分钟",
+        orderNumber: "SVC-20261224-0928",
+        orderState: "paid",
+        orderText: "已支付 · 可预约 1 次",
+        modes: ["store", "onsite"],
+        modesText: "支持到店 / 上门",
+        desc: "拆机除尘、风扇与散热模组清洁、基础运行检查。",
+        eligibility: "小新 16 2026 适配通过，当前可预约库存充足。",
+        icon: "fan",
+        theme: "clean"
+      },
+      upgrade: {
+        id: "upgrade",
+        name: "硬件升级服务",
+        shortName: "硬件升级",
+        price: 399,
+        priceLabel: "¥399 起",
+        duration: "约 90 分钟",
+        orderNumber: null,
+        orderState: "pending",
+        orderText: "尚未购买 · 可购买并直接预约",
+        modes: ["store"],
+        modesText: "需到店检测 / 升级",
+        desc: "内存、固态硬盘升级方案与兼容性校验，检测后确认最终方案。",
+        eligibility: "小新 16 2026 兼容，可选内存与固态升级方案。",
+        plans: [
+          { id: "ssd", name: "固态硬盘升级", detail: "512GB → 1TB", price: 399 },
+          { id: "ram", name: "内存升级", detail: "16GB → 32GB", price: 499 },
+          { id: "combo", name: "双项升级套餐", detail: "内存 + 固态", price: 899 }
+        ],
+        icon: "chip",
+        theme: "upgrade"
+      }
+    };
+
+    const STORES = {
+      zgc: {
+        id: "zgc",
+        name: "联想来酷智生活 · 中关村店",
+        address: "北京市海淀区中关村大街 18 号",
+        distance: "1.8 km",
+        availability: "今日可约"
+      },
+      chaoyang: {
+        id: "chaoyang",
+        name: "联想服务体验中心 · 朝阳店",
+        address: "北京市朝阳区建国路 88 号",
+        distance: "5.2 km",
+        availability: "明日可约"
+      },
+      wangjing: {
+        id: "wangjing",
+        name: "联想服务站 · 望京店",
+        address: "北京市朝阳区望京街 10 号",
+        distance: "8.4 km",
+        availability: "支持硬件升级"
+      }
+    };
+
+    const DEVICES = {
+      xiaoxin: {
+        id: "xiaoxin",
+        name: "小新 16 2026",
+        sn: "SN ••••••••9K2F",
+        tag: "当前设备",
+        upgrade: true
+      },
+      thinkpad: {
+        id: "thinkpad",
+        name: "ThinkPad X1 Carbon",
+        sn: "SN ••••••••4M8P",
+        tag: "已绑定",
+        upgrade: false
+      }
+    };
+
+    const initialMessages = [
+      {
+        id: 1,
+        role: "user",
+        text: "我有一台小新 16 2026，想这周做个清灰保养，能直接预约吗？"
+      },
+      {
+        id: 2,
+        role: "assistant",
+        text: "可以。我已根据 <strong>小新 16 2026</strong> 整理服务任务；下方可切换<strong>预约履约 / 远程服务 / 权益保障</strong>三条路径，也可切换“已有订单 / 未购买”场景。",
+        services: true
+      }
+    ];
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("leai-booking-proto") || "null");
+        return saved && saved.reservation ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const saved = loadSaved();
+    const state = {
+      view: "chat",
+      service: "clean",
+      step: 1,
+      device: "xiaoxin",
+      plan: "ssd",
+      mode: "store",
+      store: "zgc",
+      cleanOrderState: "pending",
+      dateIndex: 0,
+      selectedSlot: "14:00",
+      consent: false,
+      processing: false,
+      trackingOpen: false,
+      flowOpen: false,
+      serviceFamily: "appointment",
+      remoteOpen: false,
+      remoteStatus: "queued",
+      entitlementOpen: false,
+      entitlementStatus: "active",
+      cancelOpen: false,
+      cancelStage: "confirm",
+      cancelReason: "",
+      cancelOutcome: "success",
+      trackingStatus: saved?.trackingStatus || "reserved",
+      reservation: saved?.reservation || null,
+      messages: initialMessages.map(m => ({ ...m }))
+    };
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
+
+    function service() { return SERVICES[state.service]; }
+    function currentOrderState() {
+      return service().id === "clean" ? state.cleanOrderState : service().orderState;
+    }
+    function currentOrderNumber() {
+      return currentOrderState() === "paid" ? service().orderNumber : null;
+    }
+    function selectedPlan() {
+      const s = service();
+      if (!s.plans) return null;
+      return s.plans.find(p => p.id === state.plan) || s.plans[0];
+    }
+    function currentPrice() {
+      const s = service();
+      let base = s.price;
+      if (s.plans) base = selectedPlan()?.price || base;
+      if (s.id === "clean" && state.mode === "onsite") base += 30;
+      return base;
+    }
+    function priceText() { return `¥${currentPrice()}`; }
+    function modeText() { return state.mode === "onsite" ? "工程师上门" : "到店服务"; }
+    function storeName() {
+      return state.mode === "onsite" ? "当前收货地址（内置演示地址）" : STORES[state.store].name;
+    }
+    function selectedDate() {
+      return dateOptions()[state.dateIndex] || dateOptions()[0];
+    }
+    function dateOptions() {
+      const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      const now = new Date();
+      return Array.from({ length: 4 }, (_, idx) => {
+        const d = new Date(now);
+        d.setDate(now.getDate() + idx);
+        return {
+          iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+          day: idx === 0 ? "今天" : week[d.getDay()],
+          date: `${d.getMonth() + 1}月${d.getDate()}日`,
+          slots: idx === 0 ? "3 个时段" : idx === 1 ? "5 个时段" : "4 个时段"
+        };
+      });
+    }
+    function slots() {
+      const all = [
+        { time: "10:00", enabled: state.dateIndex !== 1 },
+        { time: "11:30", enabled: true },
+        { time: "14:00", enabled: true },
+        { time: "15:30", enabled: state.dateIndex !== 2 },
+        { time: "17:00", enabled: true },
+        { time: "18:30", enabled: state.dateIndex !== 0 }
+      ];
+      return all.map(s => ({ ...s, enabled: s.enabled && !(state.dateIndex === 0 && s.time === "11:30") }));
+    }
+
+    function sidebar() {
+      return `
+        <aside class="sidebar" aria-label="联想乐享导航">
+          <div class="brand">
+            <img class="leai-logo" src="./assets/leai-logo.webp" alt="联想乐享">
+            <div class="brand-sub">AI 服务任务化预约原型 V2</div>
+          </div>
+          <div class="sidebar-scroll">
+            <button class="new-chat" data-action="new-chat">${icon("plus", 16)} 开启新对话</button>
+            <div class="side-label">工作台</div>
+            <button class="side-link active">${icon("chat", 17)} 对话与预约</button>
+            <button class="side-link" data-action="open-flow">${icon("map", 17)} 流程总览</button>
+            <button class="side-link" data-action="toast" data-message="原型将进入服务订单列表">${icon("package", 17)} 我的服务订单 <span class="badge">${state.reservation ? "2" : "1"}</span></button>
+            <button class="side-link" data-action="toast" data-message="已识别当前收货地址（原型）">${icon("pin", 17)} 附近门店</button>
+
+            <div class="side-label">最近对话</div>
+            <button class="history-item active">清灰保养预约<span class="history-time">刚刚 · 任务组件</span></button>
+            <button class="history-item" data-action="toast" data-message="原型聚焦清灰与硬件升级预约">大学生笔记本推荐<span class="history-time">昨天</span></button>
+            <button class="history-item" data-action="toast" data-message="这是概念原型的演示会话">ThinkPad 延保咨询<span class="history-time">12月22日</span></button>
+          </div>
+          <div class="sidebar-foot">
+            <div class="proto-note">
+              <strong>V2 · 状态化任务组件</strong>
+              <span>任务单、升级对比、渐进向导与履约时间轴；所有价格、门店、时段和状态均为演示数据。</span>
+              <button class="reset-demo" data-action="reset-demo">重置演示数据</button>
+            </div>
+            <div class="user-row">
+              <div class="avatar">LX</div>
+              <div><strong>陆先生</strong><span>联想会员 · 已绑定设备</span></div>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function topbar() {
+      return `
+        <header class="topbar">
+          <nav class="top-nav" aria-label="联想乐享主导航">
+            <button class="active">首页</button>
+            <button>个人及家庭</button>
+            <button>中小企业</button>
+            <button>政教及大企业</button>
+            <button>品牌</button>
+          </nav>
+          <div class="top-actions">
+            <span class="prototype-tag">${icon("spark", 13)} Vibe Coding V2 · 任务化预约</span>
+            <button class="icon-btn" aria-label="消息">${icon("chat", 17)}</button>
+            <button class="icon-btn" aria-label="个人中心">${icon("user", 17)}</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function serviceCard(id) {
+      const s = SERVICES[id];
+      const isClean = id === "clean";
+      return `
+        <article class="service-card ${s.theme}">
+          <div class="service-cover">
+            <div class="big-icon">${icon(s.icon, 34)}</div>
+            <div class="cover-label">${isClean ? "小新 16 2026" : "设备兼容已校验"}<small>${s.duration}</small></div>
+          </div>
+          <span class="status-pill ${isClean ? "success" : "warning"}">
+            ${icon(isClean ? "check" : "info", 13)} ${isClean ? "已有可预约订单" : "购买后可直接预约"}
+          </span>
+          <h3>${s.name}</h3>
+          <p class="desc">${s.desc}</p>
+          <div class="service-meta">
+            <span class="meta-chip">${icon("shield", 13)} ${isClean ? "适配通过" : "需兼容校验"}</span>
+            <span class="meta-chip">${icon("store", 13)} ${s.modesText}</span>
+            <span class="meta-chip">${icon("clock", 13)} 最快今日</span>
+          </div>
+          <div class="service-bottom">
+            <div class="price">${s.priceLabel} <small>演示价</small></div>
+            <button class="btn primary" data-action="open-booking" data-service="${id}">
+              ${isClean ? "立即预约" : "查看可升级方案"} ${icon("arrowRight", 15)}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function taskSheet() {
+      const paid = state.cleanOrderState === "paid";
+      return `
+        <section class="task-sheet" aria-label="清灰保养服务任务单">
+          <div class="task-sheet-head">
+            <div class="icon-tile">${icon("fan", 23)}</div>
+            <div>
+              <h3>已为你准备清灰保养预约</h3>
+              <p>${paid ? "AI 已复用你的服务订单，下一步只需选择门店与时间。" : "AI 已确认设备适配，确认后将模拟购买服务并直接进入预约。"}</p>
+            </div>
+            <span class="status-pill ${paid ? "success" : "warning"}">${icon(paid ? "check" : "plus", 13)} ${paid ? "已有订单" : "尚未购买"}</span>
+          </div>
+          <div class="task-sheet-body">
+            <div class="task-facts">
+              <div class="task-fact"><small>${icon("chip", 12)} 设备</small><strong>小新 16 2026</strong></div>
+              <div class="task-fact"><small>${icon("package", 12)} 订单</small><strong>${paid ? "已支付 · 可约 1 次" : "待购买 · ¥99 起"}</strong></div>
+              <div class="task-fact"><small>${icon("shield", 12)} 适配</small><strong>清灰方案适配通过</strong></div>
+              <div class="task-fact"><small>${icon("clock", 12)} 最快</small><strong>今日 14:00 可约</strong></div>
+            </div>
+            <div class="task-progress" aria-label="预约步骤预览">
+              <span class="dot active">1</span><span>选门店/时间</span><span class="line"></span>
+              <span class="dot">2</span><span>确认预约</span><span class="line"></span>
+              <span class="dot">3</span><span>履约跟踪</span>
+            </div>
+            <div class="task-sheet-actions">
+              <button class="btn ghost" data-action="toast" data-message="演示：可切换其他已绑定设备">更换设备</button>
+              <button class="btn primary large" data-action="open-booking" data-service="clean">
+                ${paid ? "选择门店与时间" : "¥99 购买并预约"} ${icon("arrowRight", 15)}
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function upgradeTable() {
+      const rows = SERVICES.upgrade.plans;
+      return `
+        <section class="upgrade-panel" aria-label="硬件升级能力对比表">
+          <div class="upgrade-panel-head">
+            <div class="icon-tile purple">${icon("chip", 23)}</div>
+            <div>
+              <h3>先看哪些升级适合这台设备</h3>
+              <p>不是先选商品，而是先校验小新 16 2026 的升级能力。</p>
+            </div>
+            <span class="status-pill purple">3 项兼容</span>
+          </div>
+          <div class="upgrade-panel-body">
+            <div class="upgrade-table" role="table" aria-label="硬件升级方案对比">
+              <div class="upgrade-row upgrade-head" role="row">
+                <span>升级方案</span><span>配置变化</span><span>兼容性</span><span>价格</span><span>耗时</span>
+              </div>
+              ${rows.map(plan => `
+                <button class="upgrade-row" role="row" data-action="open-booking" data-service="upgrade" data-plan="${plan.id}">
+                  <strong>${plan.name}</strong>
+                  <span>${plan.detail}</span>
+                  <span class="ok">通过</span>
+                  <span class="cost">¥${plan.price}</span>
+                  <span>${plan.id === "ram" ? "约 45 分钟" : plan.id === "combo" ? "约 90 分钟" : "约 60 分钟"}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="upgrade-foot">
+              <span>最终方案与价格以到店检测、备件库存为准；如变化，沿用现有补差价确认流程。</span>
+              <button class="btn primary" data-action="open-booking" data-service="upgrade" data-plan="ssd">
+                选择方案并预约 ${icon("arrowRight", 15)}
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function familySwitcher() {
+      const tabs = [
+        ["appointment", "预约履约"],
+        ["remote", "远程服务"],
+        ["entitlement", "权益保障"]
+      ];
+      return `
+        <div class="service-family-switch" role="group" aria-label="服务履约路径">
+          ${tabs.map(([value, label]) => `
+            <button class="${state.serviceFamily === value ? "active" : ""}" data-action="set-service-family" data-value="${value}">${label}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function orderSwitcher() {
+      return `
+        <div class="appointment-order-switch">
+          <span>清灰订单演示场景</span>
+          <div class="scenario-switch" role="group" aria-label="清灰订单演示场景">
+            <button class="${state.cleanOrderState === "paid" ? "active" : ""}" data-action="set-clean-order" data-value="paid">已有订单</button>
+            <button class="${state.cleanOrderState === "pending" ? "active" : ""}" data-action="set-clean-order" data-value="pending">未购买</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function remoteTaskCard() {
+      const completed = state.remoteStatus === "completed";
+      const left = state.remoteStatus === "left";
+      return `
+        <section class="task-sheet remote-task-sheet" aria-label="远程专家服务任务卡">
+          <div class="task-sheet-head">
+            <div class="icon-tile">${icon("headset", 23)}</div>
+            <div>
+              <h3>远程专家 · 系统重装服务</h3>
+              <p>不需要门店和上门时段，进入服务队列后由专家远程连线处理。</p>
+            </div>
+            <span class="status-pill ${completed ? "success" : left ? "warning" : "info"}">${icon(completed ? "check" : left ? "x" : "clock", 13)} ${completed ? "已完成" : left ? "已离开队列" : "预计等待 2 分钟"}</span>
+          </div>
+          <div class="task-sheet-body">
+            <div class="task-facts">
+              <div class="task-fact"><small>${icon("chip", 12)} 设备</small><strong>小新 16 2026</strong></div>
+              <div class="task-fact"><small>${icon("chat", 12)} 问题</small><strong>系统异常 · 需重装</strong></div>
+              <div class="task-fact"><small>${icon("headset", 12)} 服务</small><strong>Lenovo 专家 1 对 1</strong></div>
+              <div class="task-fact"><small>${icon("clock", 12)} 队列</small><strong>${completed ? "会话已结束" : left ? "已离开，可重排" : "前方 2 位"}</strong></div>
+            </div>
+            <div class="task-progress" aria-label="远程服务步骤预览">
+              <span class="dot active">1</span><span>确认问题</span><span class="line"></span>
+              <span class="dot">2</span><span>进入队列</span><span class="line"></span>
+              <span class="dot">3</span><span>远程连线</span>
+            </div>
+            <div class="task-sheet-actions">
+              <button class="btn ghost" data-action="toast" data-message="演示：可切换远程重装、调优或数据恢复">切换远程服务</button>
+              <button class="btn primary large" data-action="open-remote">${completed ? "查看服务结果" : left ? "重新排队" : "进入远程排队"} ${icon("arrowRight", 15)}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function entitlementCard() {
+      const submitted = state.entitlementStatus === "claim_submitted";
+      const withdrawn = state.entitlementStatus === "withdrawn";
+      return `
+        <section class="task-sheet entitlement-task-sheet" aria-label="Lenovo Care 权益保障卡">
+          <div class="task-sheet-head">
+            <div class="icon-tile">${icon("shield", 23)}</div>
+            <div>
+              <h3>Lenovo Care One · 2 年意外保障</h3>
+              <p>权益已生效。先核验适用设备和剩余次数，再按规则申请保障服务。</p>
+            </div>
+            <span class="status-pill ${submitted ? "warning" : withdrawn ? "info" : "success"}">${icon(submitted ? "clock" : withdrawn ? "refresh" : "check", 13)} ${submitted ? "申请处理中" : withdrawn ? "申请已撤回" : "权益已生效"}</span>
+          </div>
+          <div class="task-sheet-body">
+            <div class="task-facts">
+              <div class="task-fact"><small>${icon("chip", 12)} 适用设备</small><strong>小新 16 2026</strong></div>
+              <div class="task-fact"><small>${icon("shield", 12)} 权益</small><strong>意外保障 1 次</strong></div>
+              <div class="task-fact"><small>${icon("calendar", 12)} 有效期</small><strong>至 2028-12-24</strong></div>
+              <div class="task-fact"><small>${icon("check", 12)} 状态</small><strong>${submitted ? "申请待审核" : withdrawn ? "已撤回 · 可重新申请" : "已绑定 · 可用"}</strong></div>
+            </div>
+            <div class="task-sheet-actions">
+              <button class="btn ghost" data-action="toast" data-message="演示：可进入权益绑定或变更设备流程">绑定 / 变更设备</button>
+              <button class="btn primary large" data-action="open-entitlement">${submitted ? "查看申请进度" : withdrawn ? "重新申请保障服务" : "查看权益并申请服务"} ${icon("arrowRight", 15)}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function reservationCard() {
+      const r = state.reservation;
+      if (!r) return "";
+      if (state.trackingStatus === "cancelled") {
+        return `
+          <section class="inline-fulfillment" aria-label="预约取消结果">
+            <div class="inline-fulfillment-head">
+              ${icon("x", 16)} 预约已取消
+              <span class="status-pill warning">退款/权益处理中</span>
+            </div>
+            <div class="inline-fulfillment-body">
+              <h3>${esc(r.serviceName)}</h3>
+              <p>${esc(r.date)} ${esc(r.slot)} · ${esc(r.storeName)} · 预约号 ${esc(r.number)}</p>
+              <div class="eligibility" style="border-color:#f0cfaa;background:var(--orange-soft);color:#9a5511">
+                <div class="icon-tile orange" style="width:36px;height:36px">${icon("refresh", 18)}</div>
+                <div><strong>退款与权益恢复正在处理中</strong><span>预计原路退回 ${esc(r.price)}，服务权益恢复 1 次。退款到账时间以支付渠道和服务规则为准（演示）。</span></div>
+              </div>
+              <div class="task-sheet-actions" style="margin-top:14px">
+                <button class="btn dark" data-action="rebook">${icon("refresh", 15)} 重新预约</button>
+                <button class="btn" data-action="open-tracking">查看取消详情 ${icon("arrowRight", 15)}</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+      const status = trackingLabel(state.trackingStatus);
+      const active = state.trackingStatus === "completed" ? 2 : state.trackingStatus === "in_service" ? 1 : 0;
+      const stages = [
+        ["待服务", `${r.date} ${r.slot}`],
+        ["服务中", "到店执行 / 工单更新"],
+        ["履约完成", "结果已回写"]
+      ];
+      return `
+        <section class="inline-fulfillment" aria-label="履约时间轴">
+          <div class="inline-fulfillment-head">
+            ${icon("check", 16)} 任务已切换为履约时间轴
+            <span class="status-pill ${state.trackingStatus === "completed" ? "success" : "info"}">${status}</span>
+          </div>
+          <div class="inline-fulfillment-body">
+            <h3>${esc(r.serviceName)}</h3>
+            <p>${esc(r.deviceName)} · ${esc(r.modeText)} · ${esc(r.storeName)}</p>
+            <div class="inline-timeline">
+              ${stages.map((stage, idx) => {
+                const done = idx < active || state.trackingStatus === "completed";
+                const isActive = idx === active && state.trackingStatus !== "completed";
+                return `
+                  <div class="inline-step ${done ? "done" : isActive ? "active" : ""}">
+                    <div class="dot">${done ? icon("check", 11, 2.2) : idx + 1}</div>
+                    <strong>${stage[0]}</strong><span>${stage[1]}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="task-sheet-actions" style="margin-top:0">
+              <button class="btn ghost" data-action="toast" data-message="演示：已打开改约流程">改约</button>
+              ${state.trackingStatus === "reserved" ? `<button class="btn" data-action="open-cancel">取消预约</button>` : ""}
+              <button class="btn dark" data-action="open-tracking">打开履约时间轴 ${icon("arrowRight", 15)}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMessage(m) {
+      return `
+        <div class="message-row ${m.role}">
+          ${m.role === "assistant" ? `<div class="message-avatar">${icon("spark", 17)}</div>` : ""}
+          <div class="bubble">${m.text}</div>
+        </div>
+        ${m.services ? `
+          <div class="service-section-title">
+            <h2>AI 已为你整理成任务</h2>
+            ${familySwitcher()}
+          </div>
+          <div class="task-stack">
+            ${state.serviceFamily === "appointment" ? `
+              ${orderSwitcher()}
+              ${taskSheet()}
+              ${upgradeTable()}
+            ` : state.serviceFamily === "remote" ? remoteTaskCard() : entitlementCard()}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function chatView() {
+      return `
+        <div class="chat-page">
+          <div class="chat-scroll">
+            <section class="welcome-card">
+              <div class="welcome-icon">${icon("spark", 24)}</div>
+              <div>
+                <h1>从商品卡到任务组件，预约更像一次对话</h1>
+                <p>乐享先识别服务类目、设备与履约方式，再路由到预约任务单、远程排队卡或权益保障卡；完成后继续在原位置呈现履约进度。</p>
+              </div>
+            </section>
+            ${state.messages.map(renderMessage).join("")}
+            ${state.reservation ? reservationCard() : ""}
+          </div>
+          <div class="composer-wrap">
+            <form class="composer" id="chat-form">
+              <div class="suggestions">
+                <button type="button" class="suggestion" data-action="quick-query" data-query="我想给小新16清灰">我想清灰</button>
+                <button type="button" class="suggestion" data-action="quick-query" data-query="看看硬件升级方案">升级内存/硬盘</button>
+                <button type="button" class="suggestion" data-action="quick-query" data-query="远程重装系统">远程重装</button>
+                <button type="button" class="suggestion" data-action="quick-query" data-query="查看我的 Lenovo Care 权益">我的权益</button>
+                <button type="button" class="suggestion" data-action="quick-query" data-query="查看我的服务订单">我的服务订单</button>
+                <button type="button" class="suggestion" data-action="${state.reservation ? "open-tracking" : "quick-query"}" data-query="查看预约进度">查看预约进度</button>
+              </div>
+              <div class="composer-box">
+                <textarea id="chat-input" rows="1" placeholder="描述你的服务需求，例如：小新16清灰，这周有空…" aria-label="输入服务需求"></textarea>
+                <button class="send-btn" type="submit" aria-label="发送">${icon("arrowUp", 18, 2)}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepNames() {
+      return ["订单与设备", "履约方式", "预约时间", "确认预约"];
+    }
+
+    function stepper() {
+      const names = stepNames();
+      return `<div class="stepper" aria-label="预约步骤">${names.map((name, idx) => {
+        const n = idx + 1;
+        const cls = state.step === n ? "active" : state.step > n ? "done" : "";
+        return `
+          ${idx ? '<div class="step-line"></div>' : ""}
+          <div class="step-item ${cls}">
+            <button type="button" data-action="goto-step" data-step="${n}" ${state.step >= n ? "" : "disabled"}>
+              <span class="step-dot">${state.step > n ? icon("check", 13, 2.2) : n}</span>
+              <span class="step-name">${name}</span>
+            </button>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function orderBlock() {
+      const s = service();
+      const paid = currentOrderState() === "paid";
+      const orderNumber = currentOrderNumber();
+      return `
+        <div class="card-block order-block">
+          <div class="icon-tile ${paid ? "green" : "orange"}">${icon(paid ? "package" : "plus", 21)}</div>
+          <div class="block-main">
+            <strong>${paid ? "服务订单已支付" : "尚未购买服务商品"}</strong>
+            <span>${paid ? `订单 ${orderNumber} · 可预约 1 次 · 有效期至 2027-06-30` : `确认预约时将先完成购买，演示金额 ${priceText()}，随后直接创建预约`}</span>
+          </div>
+          <span class="status-pill ${paid ? "success" : "warning"}">${paid ? "可预约" : "购买并预约"}</span>
+        </div>
+      `;
+    }
+
+    function upgradePlans() {
+      if (service().id !== "upgrade") return "";
+      return `
+        <div class="subhead">选择升级方案</div>
+        <div class="option-grid">
+          ${service().plans.map(plan => `
+            <button class="option-card ${state.plan === plan.id ? "selected" : ""}" data-action="select-plan" data-plan="${plan.id}">
+              <span class="radio"></span>
+              <span class="option-content"><strong>${plan.name}</strong><span>${plan.detail} · 兼容性通过</span></span>
+              <span class="option-price">¥${plan.price}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function stepOne() {
+      return `
+        <div class="section-head">
+          <div><h2>确认服务、订单与设备</h2><p>复用订单权益和设备上下文，减少重复填写。</p></div>
+          <span class="status-pill info">${icon("shield", 13)} 服务中台实时校验</span>
+        </div>
+        ${orderBlock()}
+        ${upgradePlans()}
+        <div class="subhead">服务设备</div>
+        <div class="option-grid">
+          ${Object.values(DEVICES).map(device => {
+            const compatible = service().id !== "upgrade" || device.upgrade;
+            return `
+              <button class="option-card ${state.device === device.id ? "selected" : ""} ${compatible ? "" : "disabled"}"
+                data-action="select-device" data-device="${device.id}" ${compatible ? "" : "disabled"}>
+                <span class="radio"></span>
+                <span class="option-content">
+                  <strong>${device.name}</strong>
+                  <span>${device.sn} · ${device.tag}${compatible ? "" : " · 该设备暂不支持演示升级方案"}</span>
+                </span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="eligibility">
+          <div class="icon-tile green" style="width:36px;height:36px">${icon("shield", 18)}</div>
+          <div>
+            <strong>适配与权益校验通过</strong>
+            <span>${service().eligibility} ${service().id === "upgrade" ? "最终升级方案与价格以到店检测结果为准。" : ""}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepTwo() {
+      const s = service();
+      const onsiteEnabled = s.modes.includes("onsite");
+      return `
+        <div class="section-head">
+          <div><h2>选择履约方式与地点</h2><p>可预约能力直接来自服务中台，不在乐享前端复制规则。</p></div>
+          <span class="status-pill success">${icon("check", 13)} 库存已更新</span>
+        </div>
+        <div class="subhead">履约方式</div>
+        <div class="option-grid">
+          <button class="option-card ${state.mode === "store" ? "selected" : ""}" data-action="select-mode" data-mode="store">
+            <span class="radio"></span>
+            <span class="option-content"><strong>到店服务</strong><span>${s.id === "upgrade" ? "支持硬件升级与现场检测" : "全国连锁服务门店，最快今日"}</span></span>
+          </button>
+          <button class="option-card ${state.mode === "onsite" ? "selected" : ""} ${onsiteEnabled ? "" : "disabled"}"
+            data-action="select-mode" data-mode="onsite" ${onsiteEnabled ? "" : "disabled"}>
+            <span class="radio"></span>
+            <span class="option-content"><strong>工程师上门</strong><span>${onsiteEnabled ? "演示上门费 ¥30，工程师按时段上门" : "硬件升级需到店检测，暂不支持上门"}</span></span>
+          </button>
+        </div>
+        ${state.mode === "onsite" ? `
+          <div class="subhead">上门地址</div>
+          <div class="address-card">
+            <div class="icon-tile">${icon("pin", 20)}</div>
+            <div><strong>陆先生 · 138****6608</strong><span>北京市海淀区中关村大街 27 号 3 单元 1202 · 服务范围内（演示）</span></div>
+          </div>
+        ` : `
+          <div class="subhead">选择服务门店</div>
+          <div class="store-list">
+            ${Object.values(STORES).map(store => `
+              <button class="store-card ${state.store === store.id ? "selected" : ""}" data-action="select-store" data-store="${store.id}">
+                <span class="radio"></span>
+                <span class="option-content"><strong>${store.name}</strong><span>${store.address} · ${store.availability}</span></span>
+                <span class="store-distance">${store.distance}</span>
+              </button>
+            `).join("")}
+          </div>
+        `}
+        <div class="eligibility info">
+          <div class="icon-tile" style="width:36px;height:36px">${icon("info", 18)}</div>
+          <div><strong>${s.id === "upgrade" ? "升级前需现场检测" : "价格与范围说明"}</strong><span>${s.id === "upgrade" ? "门店将核对设备配置与备件库存，如检测后方案变化，将复用现有补差价流程。" : "预约本身不额外收费；上门方式收取演示上门费 ¥30，取消规则以服务商品详情为准。"}</span></div>
+        </div>
+      `;
+    }
+
+    function stepThree() {
+      return `
+        <div class="section-head">
+          <div><h2>选择预约时间</h2><p>时间库存由履约系统实时返回，提交时再次校验。</p></div>
+          <span class="status-pill info">${icon("clock", 13)} 实时时段</span>
+        </div>
+        <div class="subhead">选择日期</div>
+        <div class="date-grid">
+          ${dateOptions().map((d, idx) => `
+            <button class="date-card ${state.dateIndex === idx ? "selected" : ""}" data-action="select-date" data-index="${idx}">
+              <small>${d.day}</small><strong>${d.date}</strong><span>${d.slots}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="subhead">可预约时段</div>
+        <div class="slot-grid">
+          ${slots().map(slot => `
+            <button class="slot-btn ${state.selectedSlot === slot.time && slot.enabled ? "selected" : ""}"
+              data-action="select-slot" data-slot="${slot.time}" ${slot.enabled ? "" : "disabled"}>
+              ${slot.time}
+            </button>
+          `).join("")}
+        </div>
+        <div class="eligibility info">
+          <div class="icon-tile" style="width:36px;height:36px">${icon("clock", 18)}</div>
+          <div><strong>预计服务时长 ${service().duration}</strong><span>预约成功后，服务门店或工程师会按联系方式与您确认；部分时段在提交时可能因库存变化而失效。</span></div>
+        </div>
+      `;
+    }
+
+    function confirmItem(label, value, step) {
+      return `
+        <div class="confirm-item">
+          <small>${label}</small>
+          <strong>${value}</strong>
+          <button type="button" data-action="goto-step" data-step="${step}">修改</button>
+        </div>
+      `;
+    }
+
+    function stepFour() {
+      const s = service();
+      const plan = selectedPlan();
+      const orderState = currentOrderState();
+      const orderNumber = currentOrderNumber();
+      return `
+        <div class="section-head">
+          <div><h2>确认预约信息</h2><p>提交后将一次性写入服务订单、预约单与履约单。</p></div>
+          <span class="status-pill ${orderState === "paid" ? "success" : "warning"}">${orderState === "paid" ? "已有订单" : "购买并预约"}</span>
+        </div>
+        <div class="confirm-grid">
+          ${confirmItem("服务商品", esc(s.name), 1)}
+          ${confirmItem("服务设备", `${DEVICES[state.device].name}<br>${DEVICES[state.device].sn}`, 1)}
+          ${confirmItem("升级方案", plan ? `${plan.name}<br>${plan.detail}` : "标准清灰保养", 1)}
+          ${confirmItem("履约方式", modeText(), 2)}
+          ${confirmItem("服务地点", esc(storeName()), 2)}
+          ${confirmItem("预约时间", `${selectedDate().date} ${state.selectedSlot}`, 3)}
+        </div>
+        ${orderState === "pending" ? `
+          <div class="eligibility" style="border-color:#f0cfaa;background:var(--orange-soft);color:#9a5511">
+            <div class="icon-tile orange" style="width:36px;height:36px">${icon("plus", 18)}</div>
+            <div><strong>确认后模拟完成购买并创建预约</strong><span>原型将把 ${priceText()} 视作已支付服务订单，不调用真实支付；真实项目中复用乐享现有下单支付链路。</span></div>
+          </div>
+        ` : `
+          <div class="eligibility">
+            <div class="icon-tile green" style="width:36px;height:36px">${icon("check", 18)}</div>
+            <div><strong>订单权益已复用</strong><span>订单 ${orderNumber} 已支付，本次预约不会重复生成购买订单。</span></div>
+          </div>
+        `}
+        <label class="consent-row">
+          <input type="checkbox" id="consent" ${state.consent ? "checked" : ""} data-action="toggle-consent">
+          <span>我确认设备、服务方案和预约时间无误，并同意服务预约规则。若时段库存或设备适配状态在提交时发生变化，系统将提示我重新选择。</span>
+        </label>
+      `;
+    }
+
+    function summaryCard() {
+      const s = service();
+      const plan = selectedPlan();
+      const orderState = currentOrderState();
+      const coach = state.step === 1
+        ? "这次只需要确认当前服务和设备，订单与适配信息已经带入。"
+        : state.step === 2
+          ? s.id === "upgrade"
+            ? "硬件升级需要到店检测，先选择一个支持该方案的服务门店。"
+            : "可以到店，也可以让工程师上门；选择后系统会校验服务范围。"
+          : state.step === 3
+            ? "只展示当前可预约时段，提交时服务中台会再次校验库存。"
+            : "确认摘要无误后提交，成功时任务组件会原位切换为履约时间轴。";
+      return `
+        <aside class="summary-card" aria-label="预约摘要">
+          <h3>AI 预约助手</h3>
+          <div class="sub">当前只处理一个决定，其余上下文由系统保留</div>
+          <div class="assistant-coach"><strong>AI 提示</strong>${coach}</div>
+          <div class="summary-service">
+            <div class="summary-icon ${s.theme === "clean" ? "icon-tile" : "icon-tile purple"}">${icon(s.icon, 22)}</div>
+            <div><strong>${s.name}</strong><span>${s.duration}</span></div>
+          </div>
+          <div class="summary-rows">
+            <div class="summary-row"><span>订单</span><strong>${orderState === "paid" ? "已支付 · 可预约" : "待购买 · 确认后创建"}</strong></div>
+            <div class="summary-row"><span>设备</span><strong>${state.step >= 1 ? DEVICES[state.device].name : "待确认"}</strong></div>
+            ${plan ? `<div class="summary-row"><span>升级方案</span><strong>${plan.detail}</strong></div>` : ""}
+            <div class="summary-row"><span>履约方式</span><strong>${state.step >= 2 ? modeText() : "待选择"}</strong></div>
+            <div class="summary-row"><span>门店 / 地址</span><strong>${state.step >= 2 ? esc(storeName()) : "待选择"}</strong></div>
+            <div class="summary-row"><span>预约时间</span><strong>${state.step >= 3 ? `${selectedDate().date} ${state.selectedSlot}` : "待选择"}</strong></div>
+          </div>
+          <div class="summary-total"><span>${state.mode === "onsite" ? "含演示上门费" : "预计服务价"}</span><strong>${priceText()}</strong></div>
+          <div class="architecture-note">
+            <strong>任务状态驱动组件</strong>
+            <span>对话解释任务，主组件负责行动，右侧摘要持续反馈；服务中台负责适配、库存、预约和履约状态。</span>
+          </div>
+        </aside>
+      `;
+    }
+
+    function nextDisabled() {
+      if (state.step === 4) return !state.consent || state.processing;
+      return false;
+    }
+
+    function bookingView() {
+      const steps = { 1: stepOne, 2: stepTwo, 3: stepThree, 4: stepFour };
+      const content = steps[state.step]();
+      const nextLabel = state.step === 4 ? (state.processing ? "正在提交预约…" : "确认预约") : "下一步";
+      return `
+        <div class="booking-page">
+          ${topbar()}
+          <div class="taskbar">
+            <button class="back-btn" data-action="back-chat" aria-label="返回对话">${icon("arrowLeft", 18)}</button>
+            <div class="task-title">
+              <h1>${service().shortName} · 渐进式预约</h1>
+              <span>任务组件 V2 · 服务中台直连 · 每一步只做一个决定</span>
+            </div>
+            <div class="task-badges">
+              <span class="status-pill info">${icon("clock", 13)} 预计 1 分钟完成</span>
+              <span class="prototype-tag">${icon("spark", 13)} 演示数据</span>
+            </div>
+          </div>
+          <div class="booking-layout">
+            <main>
+              ${stepper()}
+              <section class="form-card">
+                ${content}
+                <div class="form-actions">
+                  <span class="hint">${state.step === 4 ? "提交前将再次调用服务中台校验库存与设备适配" : "填写内容会在当前任务内保留"}</span>
+                  <div class="right">
+                    ${state.step > 1 ? `<button class="btn" data-action="prev-step">${icon("arrowLeft", 15)} 上一步</button>` : ""}
+                    <button class="btn primary large" data-action="${state.step === 4 ? "confirm-booking" : "next-step"}" ${nextDisabled() ? "disabled" : ""}>
+                      ${nextLabel} ${state.step < 4 ? icon("arrowRight", 15) : ""}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </main>
+            ${summaryCard()}
+          </div>
+        </div>
+      `;
+    }
+
+    function trackingLabel(status) {
+      return status === "completed" ? "履约完成" : status === "cancelled" ? "已取消" : status === "in_service" ? "服务中" : "待服务";
+    }
+
+    function confirmationNumber() {
+      return state.reservation?.number || "SV202612240018";
+    }
+
+    function successView() {
+      const r = state.reservation;
+      return `
+        <div class="booking-page">
+          ${topbar()}
+          <div class="success-page">
+            <section class="success-card">
+              <div class="success-mark">${icon("check", 36, 2.4)}</div>
+              <h1>预约成功</h1>
+              <p>${r.orderState === "pending" ? "服务商品已模拟购买，任务组件现已切换为履约时间轴。" : "已复用现有服务订单；任务组件原位切换为履约时间轴，没有重复下单。"}</p>
+              <div class="booking-number">${icon("package", 15)} 预约号 ${r.number}</div>
+              <div class="success-details">
+                <div class="success-detail"><small>服务商品</small><strong>${r.serviceName}</strong></div>
+                <div class="success-detail"><small>服务设备</small><strong>${r.deviceName}</strong></div>
+                <div class="success-detail"><small>预约时间</small><strong>${r.date} ${r.slot}</strong></div>
+                <div class="success-detail"><small>履约方式</small><strong>${r.modeText}</strong></div>
+                <div class="success-detail"><small>门店 / 地址</small><strong>${r.storeName}</strong></div>
+                <div class="success-detail"><small>预计价格</small><strong>${r.price}</strong></div>
+              </div>
+              <div class="success-actions">
+                <button class="btn" data-action="back-chat">${icon("chat", 15)} 返回对话</button>
+                <button class="btn primary" data-action="open-tracking">${icon("eye", 15)} 查看履约进度</button>
+              </div>
+              <div class="success-progress">
+                <strong style="font-size:13px">履约进度</strong>
+                <div class="timeline">
+                  ${["预约成功", "待服务", "服务中", "履约完成"].map((label, idx) => `
+                    <div class="timeline-step ${idx === 0 ? "done" : idx === 1 ? "active" : ""}">
+                      <div class="timeline-dot">${idx === 0 ? icon("check", 13, 2.2) : idx + 1}</div>
+                      <strong>${label}</strong>
+                      <span>${idx === 0 ? "刚刚" : idx === 1 ? r.date : "完成后更新"}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function trackingModal() {
+      if (!state.trackingOpen || !state.reservation) return "";
+      const r = state.reservation;
+      const status = state.trackingStatus;
+      const cancelled = status === "cancelled";
+      const order = ["reserved", "in_service", "completed"];
+      const activeIndex = cancelled ? 0 : order.indexOf(status);
+      const stages = [
+        { key: "reserved", label: "待服务", desc: `${r.date} ${r.slot}`, icon: "calendar" },
+        { key: "in_service", label: "服务中", desc: "到店检测 / 服务执行", icon: "fan" },
+        { key: "completed", label: "履约完成", desc: "结果与工单已回写", icon: "check" }
+      ];
+      return `
+        <div class="modal-mask" data-action="close-tracking-mask">
+          <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="tracking-title">
+            <div class="modal-head">
+              <div>
+                <h2 id="tracking-title">预约与履约进度</h2>
+                <p>${r.serviceName} · ${r.number}</p>
+              </div>
+              <button class="modal-close" data-action="close-tracking" aria-label="关闭">${icon("x", 17)}</button>
+            </div>
+            <div class="tracking-summary">
+              <div class="summary-icon ${r.theme === "clean" ? "icon-tile" : "icon-tile purple"}">${icon(SERVICES[r.service].icon, 22)}</div>
+              <div class="block-main">
+                <strong>${r.deviceName} · ${r.modeText}</strong>
+                <span>${r.date} ${r.slot} · ${r.storeName}</span>
+              </div>
+              <span class="status-pill ${status === "completed" ? "success" : status === "in_service" ? "info" : cancelled ? "warning" : "purple"}">${trackingLabel(status)}</span>
+            </div>
+            ${cancelled ? `
+              <div class="eligibility" style="border-color:#f0cfaa;background:var(--orange-soft);color:#9a5511;margin-top:18px">
+                <div class="icon-tile orange" style="width:36px;height:36px">${icon("refresh", 18)}</div>
+                <div><strong>预约已取消 · 退款与权益恢复中</strong><span>预计原路退回 ${esc(r.price)}，服务权益恢复 1 次。取消记录已保留，可随时重新预约。</span></div>
+              </div>
+            ` : `
+              <div class="timeline" style="margin-top:22px">
+                ${stages.map((stage, idx) => {
+                  const done = idx < activeIndex || status === "completed";
+                  const active = idx === activeIndex && status !== "completed";
+                  return `
+                    <div class="timeline-step ${done ? "done" : active ? "active" : ""}">
+                      <div class="timeline-dot">${done ? icon("check", 13, 2.2) : icon(stage.icon, 13)}</div>
+                      <strong>${stage.label}</strong>
+                      <span>${stage.desc}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <div class="tracking-status-control">
+                <span>演示控制：切换履约状态，查看乐享结果卡如何回写</span>
+                <div class="segmented">
+                  <button class="${status === "reserved" ? "active" : ""}" data-action="set-tracking-status" data-status="reserved">待服务</button>
+                  <button class="${status === "in_service" ? "active" : ""}" data-action="set-tracking-status" data-status="in_service">服务中</button>
+                  <button class="${status === "completed" ? "active" : ""}" data-action="set-tracking-status" data-status="completed">履约完成</button>
+                </div>
+              </div>
+            `}
+            <div class="tracking-actions">
+              ${cancelled ? `<button class="btn primary" data-action="rebook">${icon("refresh", 15)} 重新预约</button>` : status === "reserved" ? `
+                <button class="btn" data-action="toast" data-message="原型：已进入改约流程">${icon("edit", 15)} 改约</button>
+                <button class="btn" data-action="open-cancel">取消预约</button>
+              ` : ""}
+              <div class="right">
+                <button class="btn dark" data-action="close-tracking">关闭</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function cancelModal() {
+      if (!state.cancelOpen || !state.reservation) return "";
+      const r = state.reservation;
+      const reasons = ["时间冲突", "行程变化", "服务信息有误", "暂时不需要", "其他原因"];
+      if (state.cancelStage === "processing") {
+        return `
+          <div class="modal-mask">
+            <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+              <div class="processing-box" style="box-shadow:none">
+                <div class="spinner"></div>
+                <strong id="cancel-title">正在取消预约</strong>
+                <span>正在向服务方确认取消并计算退款/权益恢复结果，请勿重复提交…</span>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+      if (state.cancelStage === "success") {
+        return `
+          <div class="modal-mask" data-action="close-cancel-mask">
+            <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+              <div class="modal-head">
+                <div>
+                  <h2 id="cancel-title">预约已取消</h2>
+                  <p>${esc(r.serviceName)} · ${esc(r.number)}</p>
+                </div>
+                <button class="modal-close" data-action="close-cancel" aria-label="关闭">${icon("x", 17)}</button>
+              </div>
+              <div style="text-align:center;padding:22px 0 8px">
+                <div class="success-mark" style="width:58px;height:58px;margin-bottom:13px">${icon("check", 29, 2.3)}</div>
+                <strong style="font-size:18px">取消成功</strong>
+                <p style="margin:7px 0 0;color:var(--muted);font-size:12px">预约时段已释放，任务状态已同步到对话和履约卡。</p>
+              </div>
+              <div class="eligibility" style="border-color:#f0cfaa;background:var(--orange-soft);color:#9a5511">
+                <div class="icon-tile orange" style="width:36px;height:36px">${icon("refresh", 18)}</div>
+                <div><strong>退款与权益恢复处理中</strong><span>预计原路退回 ${esc(r.price)}，服务权益恢复 1 次；到账时间以支付渠道和服务规则为准（演示）。</span></div>
+              </div>
+              <div class="tracking-actions">
+                <button class="btn" data-action="close-cancel">返回对话</button>
+                <div class="right"><button class="btn primary" data-action="rebook">${icon("refresh", 15)} 重新预约</button></div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+      if (state.cancelStage === "failed") {
+        return `
+          <div class="modal-mask" data-action="close-cancel-mask">
+            <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+              <div class="modal-head">
+                <div>
+                  <h2 id="cancel-title">取消未成功</h2>
+                  <p>${esc(r.serviceName)} · ${esc(r.number)}</p>
+                </div>
+                <button class="modal-close" data-action="close-cancel" aria-label="关闭">${icon("x", 17)}</button>
+              </div>
+              <div class="cancel-failed">
+                <div class="icon-tile" style="width:36px;height:36px;background:#fde1df;color:#b42318">${icon("info", 18)}</div>
+                <div><strong style="display:block;margin-bottom:4px">服务方刚刚确认工程师已出发</strong><span>本次预约已超过可自助取消时间，当前仍保持“待服务”。如有特殊情况，请联系门店或客服处理。</span></div>
+              </div>
+              <div class="tracking-actions">
+                <button class="btn" data-action="toast" data-message="演示：已进入客服咨询">联系客服</button>
+                <div class="right"><button class="btn dark" data-action="close-cancel">返回预约</button></div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+      return `
+        <div class="modal-mask" data-action="close-cancel-mask">
+          <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+            <div class="modal-head">
+              <div>
+                <h2 id="cancel-title">取消预约</h2>
+                <p>${esc(r.serviceName)} · ${esc(r.deviceName)}</p>
+              </div>
+              <button class="modal-close" data-action="close-cancel" aria-label="关闭">${icon("x", 17)}</button>
+            </div>
+            <div class="tracking-summary">
+              <div class="summary-icon ${r.theme === "clean" ? "icon-tile" : "icon-tile purple"}">${icon(SERVICES[r.service].icon, 22)}</div>
+              <div class="block-main">
+                <strong>${esc(r.date)} ${esc(r.slot)}</strong>
+                <span>${esc(r.modeText)} · ${esc(r.storeName)} · ${esc(r.number)}</span>
+              </div>
+              <span class="status-pill purple">待服务</span>
+            </div>
+            <div class="eligibility">
+              <div class="icon-tile green" style="width:36px;height:36px">${icon("check", 18)}</div>
+              <div><strong>当前可取消（演示规则：预约开始前 2 小时）</strong><span>取消后预计原路退回 ${esc(r.price)}，服务权益恢复 1 次；不会保留门店或工程师时段。</span></div>
+            </div>
+            <div class="subhead" style="margin-top:16px">选择取消原因</div>
+            <div class="reason-grid">
+              ${reasons.map(reason => `
+                <button class="reason-chip ${state.cancelReason === reason ? "selected" : ""}" data-action="select-cancel-reason" data-reason="${reason}">${reason}</button>
+              `).join("")}
+            </div>
+            <div class="cancel-demo-row">
+              <span>演示结果：</span>
+              <div class="segmented">
+                <button class="${state.cancelOutcome === "success" ? "active" : ""}" data-action="set-cancel-outcome" data-value="success">取消成功</button>
+                <button class="${state.cancelOutcome === "failed" ? "active" : ""}" data-action="set-cancel-outcome" data-value="failed">服务方拒绝</button>
+              </div>
+            </div>
+            <div class="tracking-actions">
+              <button class="btn" data-action="close-cancel">暂不取消</button>
+              <div class="right">
+                <button class="btn primary" data-action="confirm-cancel" ${state.cancelReason ? "" : "disabled"}>确认取消预约</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function remoteModal() {
+      if (!state.remoteOpen) return "";
+      const status = state.remoteStatus;
+      const statusLabel = status === "completed" ? "服务已完成" : status === "left" ? "已离开队列" : status === "connected" ? "专家已连线" : "正在排队";
+      const active = status === "completed" ? 2 : status === "connected" ? 1 : 0;
+      const steps = [
+        ["确认问题", "系统异常 · 需重装"],
+        ["远程连线", "Lenovo 专家 1 对 1"],
+        ["服务完成", "结果写入服务单"]
+      ];
+      return `
+        <div class="modal-mask" data-action="close-remote-mask">
+          <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="remote-title">
+            <div class="modal-head">
+              <div>
+                <h2 id="remote-title">远程专家服务队列</h2>
+                <p>小新 16 2026 · 系统重装 · 不需要门店或上门时段</p>
+              </div>
+              <button class="modal-close" data-action="close-remote" aria-label="关闭">${icon("x", 17)}</button>
+            </div>
+            <div class="tracking-summary">
+              <div class="summary-icon icon-tile green">${icon("headset", 22)}</div>
+              <div class="block-main">
+                <strong>${status === "connected" ? "王工 · 远程专家" : status === "completed" ? "远程服务已完成" : status === "left" ? "已离开远程服务队列" : "正在等待专家接入"}</strong>
+                <span>${status === "queued" ? "前方 2 位 · 预计等待约 2 分钟" : status === "connected" ? "远程会话已建立 · 演示中不会真实控制设备" : status === "left" ? "未建立连线，不产生远程服务记录；可随时重新排队" : "服务单 RM202612240036 · 结果已回写"}</span>
+              </div>
+              <span class="status-pill ${status === "completed" ? "success" : status === "left" ? "warning" : status === "connected" ? "info" : "purple"}">${statusLabel}</span>
+            </div>
+            ${status === "left" ? `<div class="eligibility" style="border-color:#f0cfaa;background:var(--orange-soft);color:#9a5511"><div class="icon-tile orange" style="width:36px;height:36px">${icon("info", 18)}</div><div><strong>已离开远程队列</strong><span>离队后不会继续占用排队位置；如问题仍未解决，可以重新排队。</span></div></div>` : `<div class="timeline" style="margin-top:22px">
+              ${steps.map((step, idx) => {
+                const done = idx < active || status === "completed";
+                const isActive = idx === active && status !== "completed";
+                return `
+                  <div class="timeline-step ${done ? "done" : isActive ? "active" : ""}">
+                    <div class="timeline-dot">${done ? icon("check", 13, 2.2) : idx + 1}</div>
+                    <strong>${step[0]}</strong><span>${step[1]}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+            ${status === "connected" ? `
+              <div class="eligibility info">
+                <div class="icon-tile" style="width:36px;height:36px">${icon("shield", 18)}</div>
+                <div><strong>远程会话安全提示</strong><span>真实项目中需用户授权远程会话，仅允许专家在当前会话内处理已确认问题；可随时中断连接。</span></div>
+              </div>
+            ` : ""}
+            <div class="tracking-actions">
+              <button class="btn" data-action="close-remote">返回对话</button>
+              ${status === "queued" ? `<button class="btn" data-action="leave-remote">离开队列</button>` : ""}
+              ${status === "connected" ? `<button class="btn" data-action="leave-remote">中断远程会话</button>` : ""}
+              <div class="right">
+                ${status === "queued" ? `<button class="btn primary" data-action="connect-remote">${icon("headset", 15)} 开始模拟连线</button>` : ""}
+                ${status === "connected" ? `<button class="btn primary" data-action="complete-remote">${icon("check", 15)} 结束模拟服务</button>` : ""}
+                ${status === "left" ? `<button class="btn primary" data-action="rejoin-remote">${icon("refresh", 15)} 重新排队</button>` : ""}
+                ${status === "completed" ? `<button class="btn dark" data-action="close-remote">关闭</button>` : ""}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function entitlementModal() {
+      if (!state.entitlementOpen) return "";
+      const submitted = state.entitlementStatus === "claim_submitted";
+      const withdrawn = state.entitlementStatus === "withdrawn";
+      const active = !submitted && !withdrawn;
+      return `
+        <div class="modal-mask" data-action="close-entitlement-mask">
+          <section class="tracking-card" role="dialog" aria-modal="true" aria-labelledby="ent-title">
+            <div class="modal-head">
+              <div>
+                <h2 id="ent-title">Lenovo Care One · 2 年意外保障</h2>
+                <p>权益卡 EC202612240036 · 演示权益与状态</p>
+              </div>
+              <button class="modal-close" data-action="close-entitlement" aria-label="关闭">${icon("x", 17)}</button>
+            </div>
+            <div class="tracking-summary">
+              <div class="summary-icon icon-tile purple">${icon("shield", 22)}</div>
+              <div class="block-main">
+                <strong>小新 16 2026 · ${submitted ? "保障申请处理中" : withdrawn ? "保障申请已撤回" : "权益已生效"}</strong>
+                <span>有效期至 2028-12-24 · ${submitted ? "申请单 EC-20261224-019" : "剩余意外保障申请 1 次"}</span>
+              </div>
+              <span class="status-pill ${submitted ? "warning" : withdrawn ? "info" : "success"}">${submitted ? "待审核" : withdrawn ? "已撤回" : "可用"}</span>
+            </div>
+            ${active ? `
+              <div class="coverage-grid">
+                <div class="coverage-item"><small>适用设备</small><strong>小新 16 2026 · SN ••••••••9K2F</strong></div>
+                <div class="coverage-item"><small>权益类型</small><strong>Lenovo Care One 意外保障服务</strong></div>
+                <div class="coverage-item"><small>有效期</small><strong>2026-12-24 至 2028-12-24</strong></div>
+                <div class="coverage-item"><small>剩余权益</small><strong>1 次保障申请</strong></div>
+              </div>
+              <div class="eligibility info">
+                <div class="icon-tile" style="width:36px;height:36px">${icon("info", 18)}</div>
+                <div><strong>保障范围以服务侧条款为准</strong><span>权益类商品不走门店和时段预约。真实项目中应在提交前展示适用条款、所需材料、审核与赔付/履约规则。</span></div>
+              </div>
+            ` : submitted ? `
+              <div class="timeline" style="margin-top:22px">
+                ${["提交申请", "权益审核", "履约 / 赔付", "完成"].map((label, idx) => `
+                  <div class="timeline-step ${idx === 0 ? "done" : idx === 1 ? "active" : ""}">
+                    <div class="timeline-dot">${idx === 0 ? icon("check", 13, 2.2) : idx + 1}</div>
+                    <strong>${label}</strong><span>${idx === 0 ? "刚刚提交" : idx === 1 ? "预计 1 个工作日" : "待处理"}</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="eligibility info" style="border-color:#d8ccec;background:var(--purple-soft);color:#5e389e">
+                <div class="icon-tile purple" style="width:36px;height:36px">${icon("refresh", 18)}</div>
+                <div><strong>申请已撤回</strong><span>本次保障申请未进入审核，权益次数未被占用；你可以重新发起申请。</span></div>
+              </div>
+            `}
+            <div class="tracking-actions">
+              <button class="btn" data-action="close-entitlement">返回对话</button>
+              <div class="right">
+                ${active ? `<button class="btn primary" data-action="submit-claim">${icon("shield", 15)} 申请保障服务</button>` : submitted ? `<button class="btn" data-action="withdraw-claim">撤回申请</button>` : `<button class="btn primary" data-action="submit-claim">${icon("shield", 15)} 重新申请</button>`}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function flowModal() {
+      if (!state.flowOpen) return "";
+      return `
+        <div class="modal-mask" data-action="close-flow-mask">
+          <section class="tracking-card flow-card" role="dialog" aria-modal="true" aria-labelledby="flow-title">
+            <div class="modal-head">
+              <div>
+                <h2 id="flow-title">服务类产品三类路径流程图</h2>
+                <p>可预约履约、远程即时服务与权益保障共用入口，但使用不同的任务组件和处理流程。</p>
+              </div>
+              <button class="modal-close" data-action="close-flow" aria-label="关闭">${icon("x", 17)}</button>
+            </div>
+            <div style="margin-top:16px">
+              <img class="flow-image" src="./assets/service-flow-three-paths.webp" alt="服务类产品三类路径流程图">
+            </div>
+            <div class="flow-legend">
+              <span class="appt">预约履约：任务单 / 对比表 / 渐进向导 / 履约时间轴</span>
+              <span class="remote">远程即时：排队 / 连线 / 远程服务结果</span>
+              <span class="ent">权益保障：绑定 / 核验 / 核销或理赔</span>
+            </div>
+            <div class="tracking-actions">
+              <div class="right"><button class="btn dark" data-action="close-flow">关闭</button></div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function appContent() {
+      let page = "";
+      if (state.view === "chat") page = `${topbar()}${chatView()}`;
+      else if (state.view === "booking") page = bookingView();
+      else page = successView();
+      return `${sidebar()}<div class="main-area">${page}</div>${trackingModal()}${cancelModal()}${remoteModal()}${entitlementModal()}${flowModal()}${state.processing ? `
+        <div class="processing" role="status" aria-live="polite">
+          <div class="processing-box">
+            <div class="spinner"></div>
+            <strong>正在提交预约</strong>
+            <span>校验库存并写入订单、预约单和履约单…</span>
+          </div>
+        </div>
+      ` : ""}`;
+    }
+
+    function render() {
+      document.getElementById("app").innerHTML = appContent();
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    let toastTimer;
+    function toast(message) {
+      const el = document.getElementById("toast-root");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openBooking(id, plan) {
+      state.service = id;
+      state.step = 1;
+      state.consent = false;
+      if (plan) state.plan = plan;
+      if (id === "upgrade") {
+        state.device = "xiaoxin";
+        state.mode = "store";
+      } else if (!SERVICES.clean.modes.includes(state.mode)) {
+        state.mode = "store";
+      }
+      state.selectedSlot = "14:00";
+      state.view = "booking";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function confirmBooking() {
+      if (!state.consent || state.processing) return;
+      state.processing = true;
+      render();
+      setTimeout(() => {
+        const s = service();
+        const selected = selectedDate();
+        const number = `SV${selected.iso.replaceAll("-", "")}${String(Math.floor(Math.random() * 800) + 100)}`;
+        state.reservation = {
+          number,
+          service: s.id,
+          serviceName: s.name,
+          orderState: currentOrderState(),
+          orderNumber: currentOrderNumber(),
+          theme: s.theme,
+          deviceId: state.device,
+          deviceName: DEVICES[state.device].name,
+          mode: state.mode,
+          modeText: modeText(),
+          storeId: state.mode === "store" ? state.store : null,
+          storeName: storeName(),
+          date: `${selected.date}（${selected.day}）`,
+          slot: state.selectedSlot,
+          plan: selectedPlan() ? `${selectedPlan().name} · ${selectedPlan().detail}` : "标准清灰保养",
+          price: priceText()
+        };
+        state.trackingStatus = "reserved";
+        state.processing = false;
+        state.view = "success";
+        state.messages.push({
+          id: Date.now(),
+          role: "assistant",
+          text: `<strong>预约已成功创建。</strong><br>${esc(s.name)} · ${esc(DEVICES[state.device].name)} · ${esc(state.reservation.date)} ${esc(state.selectedSlot)}。你可以继续在对话中查看履约进度，状态变化会同步更新结果卡。`
+        });
+        try {
+          localStorage.setItem("leai-booking-proto", JSON.stringify({
+            reservation: state.reservation,
+            trackingStatus: state.trackingStatus
+          }));
+        } catch {}
+        render();
+      }, 950);
+    }
+
+    function submitChat(event) {
+      event.preventDefault();
+      const input = document.getElementById("chat-input");
+      const value = input?.value.trim();
+      if (!value) return;
+      state.messages.push({ id: Date.now(), role: "user", text: esc(value) });
+      const normalized = value.replace(/\s+/g, "");
+      if (/(清灰|灰尘|保养)/.test(normalized)) {
+        state.messages.push({
+          id: Date.now() + 1,
+          role: "assistant",
+          text: "已识别到 <strong>清灰保养服务</strong>。下方任务单支持切换“已有订单 / 未购买”，确认后进入乐享原生预约。"
+        });
+        render();
+        setTimeout(() => openBooking("clean"), 260);
+        return;
+      }
+      if (/(升级|内存|硬盘|固态)/.test(normalized)) {
+        state.messages.push({
+          id: Date.now() + 1,
+          role: "assistant",
+          text: "已识别到 <strong>硬件升级服务</strong>。我会先校验小新 16 2026 的兼容方案，支持购买后直接预约。"
+        });
+        render();
+        setTimeout(() => openBooking("upgrade"), 260);
+        return;
+      }
+      if (/(远程|重装|调优|数据恢复)/.test(normalized)) {
+        state.serviceFamily = "remote";
+        state.messages.push({
+          id: Date.now() + 1,
+          role: "assistant",
+          text: "已识别到 <strong>远程即时服务</strong>。这类服务不需要门店和时段，会进入远程排队与连线流程。"
+        });
+        render();
+        return;
+      }
+      if (/(权益|延保|意外保|Care|理赔|核销)/i.test(normalized)) {
+        state.serviceFamily = "entitlement";
+        state.messages.push({
+          id: Date.now() + 1,
+          role: "assistant",
+          text: "已识别到 <strong>权益保障服务</strong>。这类商品使用权益卡核验、绑定和申请，而不是预约时间。"
+        });
+        render();
+        return;
+      }
+      if (/(订单|预约|进度|履约)/.test(normalized)) {
+        if (state.reservation) {
+          state.messages.push({ id: Date.now() + 1, role: "assistant", text: "已找到你最近的预约，可在下方结果卡查看履约进度。" });
+          render();
+          setTimeout(() => { state.trackingOpen = true; render(); }, 220);
+        } else {
+          state.messages.push({ id: Date.now() + 1, role: "assistant", text: "当前还没有已提交的预约。你可以点击上方清灰或硬件升级服务开始体验。" });
+          render();
+        }
+        return;
+      }
+      state.messages.push({
+        id: Date.now() + 1,
+        role: "assistant",
+        text: "原型目前演示 <strong>预约履约、远程服务、权益保障</strong> 三条路径，可在上方切换体验。"
+      });
+      render();
+    }
+
+    document.addEventListener("click", event => {
+      const el = event.target.closest("[data-action]");
+      if (!el || el.disabled) return;
+      const action = el.dataset.action;
+
+      if (action === "toast") toast(el.dataset.message || "原型演示");
+      if (action === "new-chat") {
+        state.view = "chat";
+        state.messages = initialMessages.map(m => ({ ...m }));
+        state.step = 1;
+        state.consent = false;
+        render();
+      }
+      if (action === "reset-demo") {
+        try { localStorage.removeItem("leai-booking-proto"); } catch {}
+        state.view = "chat";
+        state.messages = initialMessages.map(m => ({ ...m }));
+        state.step = 1;
+        state.consent = false;
+        state.reservation = null;
+        state.trackingOpen = false;
+        state.trackingStatus = "reserved";
+        state.cleanOrderState = "pending";
+        state.plan = "ssd";
+        state.serviceFamily = "appointment";
+        state.flowOpen = false;
+        state.remoteOpen = false;
+        state.remoteStatus = "queued";
+        state.entitlementOpen = false;
+        state.entitlementStatus = "active";
+        state.cancelOpen = false;
+        state.cancelStage = "confirm";
+        state.cancelReason = "";
+        state.cancelOutcome = "success";
+        render();
+        toast("演示数据已重置");
+      }
+      if (action === "set-service-family") {
+        state.serviceFamily = el.dataset.value;
+        render();
+        toast(`已切换到${el.textContent.trim()}路径`);
+      }
+      if (action === "open-flow") { state.flowOpen = true; render(); }
+      if (action === "close-flow") { state.flowOpen = false; render(); }
+      if (action === "close-flow-mask" && event.target.classList.contains("modal-mask")) {
+        state.flowOpen = false; render();
+      }
+      if (action === "open-remote") { state.remoteOpen = true; render(); }
+      if (action === "close-remote") { state.remoteOpen = false; render(); }
+      if (action === "close-remote-mask" && event.target.classList.contains("modal-mask")) {
+        state.remoteOpen = false; render();
+      }
+      if (action === "connect-remote") {
+        state.remoteStatus = "connected";
+        render();
+      }
+      if (action === "complete-remote") {
+        state.remoteStatus = "completed";
+        state.messages.push({
+          id: Date.now(),
+          role: "assistant",
+          text: "远程服务已完成，服务记录和结果已写入本次任务。你可以继续在对话中查看服务结果或再次发起远程服务。"
+        });
+        render();
+        toast("模拟远程服务已完成");
+      }
+      if (action === "leave-remote") {
+        state.remoteStatus = "left";
+        state.messages.push({
+          id: Date.now(),
+          role: "assistant",
+          text: "你已离开远程服务队列，当前未建立连线。问题仍未解决时，可以重新排队。"
+        });
+        render();
+        toast("已离开远程服务队列");
+      }
+      if (action === "rejoin-remote") {
+        state.remoteStatus = "queued";
+        render();
+        toast("已重新进入远程服务队列");
+      }
+      if (action === "open-entitlement") { state.entitlementOpen = true; render(); }
+      if (action === "close-entitlement") { state.entitlementOpen = false; render(); }
+      if (action === "close-entitlement-mask" && event.target.classList.contains("modal-mask")) {
+        state.entitlementOpen = false; render();
+      }
+      if (action === "submit-claim") {
+        state.entitlementStatus = "claim_submitted";
+        state.messages.push({
+          id: Date.now(),
+          role: "assistant",
+          text: "保障申请已提交，申请单 <strong>EC-20261224-019</strong> 正在等待权益审核。后续处理结果会持续回写到权益保障卡。"
+        });
+        render();
+        toast("保障服务申请已模拟提交");
+      }
+      if (action === "withdraw-claim") {
+        state.entitlementStatus = "withdrawn";
+        state.messages.push({
+          id: Date.now(),
+          role: "assistant",
+          text: "保障申请已撤回，权益次数未被占用。如果需要，可以重新发起申请。"
+        });
+        render();
+        toast("保障申请已撤回");
+      }
+      if (action === "open-cancel") {
+        state.trackingOpen = false;
+        state.cancelOpen = true;
+        state.cancelStage = "confirm";
+        state.cancelReason = "";
+        render();
+      }
+      if (action === "close-cancel") {
+        state.cancelOpen = false;
+        state.cancelStage = "confirm";
+        render();
+      }
+      if (action === "close-cancel-mask" && event.target.classList.contains("modal-mask")) {
+        state.cancelOpen = false;
+        state.cancelStage = "confirm";
+        render();
+      }
+      if (action === "select-cancel-reason") {
+        state.cancelReason = el.dataset.reason;
+        render();
+      }
+      if (action === "set-cancel-outcome") {
+        state.cancelOutcome = el.dataset.value;
+        render();
+      }
+      if (action === "confirm-cancel" && state.cancelReason && state.cancelStage === "confirm") {
+        state.cancelStage = "processing";
+        render();
+        setTimeout(() => {
+          if (state.cancelOutcome === "failed") {
+            state.cancelStage = "failed";
+            render();
+            return;
+          }
+          state.cancelStage = "success";
+          state.trackingStatus = "cancelled";
+          try {
+            localStorage.setItem("leai-booking-proto", JSON.stringify({
+              reservation: state.reservation,
+              trackingStatus: state.trackingStatus
+            }));
+          } catch {}
+          state.messages.push({
+            id: Date.now(),
+            role: "assistant",
+            text: "预约已取消，原时段已释放。退款与权益恢复正在处理中；你可以查看取消详情或使用原设备重新预约。"
+          });
+          render();
+        }, 900);
+      }
+      if (action === "rebook") {
+        const prev = state.reservation;
+        state.cancelOpen = false;
+        state.trackingOpen = false;
+        if (prev) {
+          if (prev.service === "clean") state.cleanOrderState = prev.orderState;
+          if (prev.service === "upgrade") {
+            state.plan = /双项/.test(prev.plan || "") ? "combo" : /内存/.test(prev.plan || "") ? "ram" : "ssd";
+          }
+          state.device = prev.deviceId || "xiaoxin";
+          state.serviceFamily = "appointment";
+          openBooking(prev.service);
+          toast("已带入原设备与服务，重新发起预约");
+        } else {
+          state.view = "chat";
+          render();
+        }
+      }
+      if (action === "open-booking") openBooking(el.dataset.service, el.dataset.plan);
+      if (action === "back-chat") { state.view = "chat"; render(); }
+      if (action === "next-step") {
+        if (state.step < 4) {
+          state.step += 1;
+          if (state.step === 3 && !slots().find(s => s.time === state.selectedSlot && s.enabled)) state.selectedSlot = "";
+          render();
+          document.querySelector(".booking-page")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      if (action === "prev-step") {
+        state.step = Math.max(1, state.step - 1);
+        render();
+      }
+      if (action === "goto-step") {
+        const next = Number(el.dataset.step);
+        if (next <= state.step && next >= 1) { state.step = next; render(); }
+      }
+      if (action === "select-device") {
+        state.device = el.dataset.device;
+        render();
+      }
+      if (action === "set-clean-order") {
+        state.cleanOrderState = el.dataset.value;
+        state.step = 1;
+        state.consent = false;
+        render();
+        toast(state.cleanOrderState === "paid" ? "已切换为已有清灰订单场景" : "已切换为未购买清灰服务场景");
+      }
+      if (action === "select-plan") {
+        state.plan = el.dataset.plan;
+        render();
+      }
+      if (action === "select-mode") {
+        state.mode = el.dataset.mode;
+        if (state.mode === "onsite" && !slots().find(s => s.time === state.selectedSlot && s.enabled)) {
+          state.selectedSlot = slots().find(s => s.enabled)?.time || "";
+        }
+        render();
+      }
+      if (action === "select-store") { state.store = el.dataset.store; render(); }
+      if (action === "select-date") {
+        state.dateIndex = Number(el.dataset.index);
+        if (!slots().find(s => s.time === state.selectedSlot && s.enabled)) {
+          state.selectedSlot = slots().find(s => s.enabled)?.time || "";
+        }
+        render();
+      }
+      if (action === "select-slot") { state.selectedSlot = el.dataset.slot; render(); }
+      if (action === "toggle-consent") { state.consent = Boolean(event.target.checked); render(); }
+      if (action === "confirm-booking") confirmBooking();
+      if (action === "open-tracking") { state.trackingOpen = true; render(); }
+      if (action === "close-tracking") { state.trackingOpen = false; render(); }
+      if (action === "close-tracking-mask" && event.target.classList.contains("modal-mask")) {
+        state.trackingOpen = false; render();
+      }
+      if (action === "set-tracking-status") {
+        state.trackingStatus = el.dataset.status;
+        try {
+          localStorage.setItem("leai-booking-proto", JSON.stringify({
+            reservation: state.reservation,
+            trackingStatus: state.trackingStatus
+          }));
+        } catch {}
+        render();
+      }
+      if (action === "quick-query") {
+        const query = el.dataset.query;
+        if (query.includes("清灰")) {
+          toast("已识别清灰保养服务，正在进入乐享原生预约");
+          setTimeout(() => openBooking("clean"), 260);
+        } else if (query.includes("升级") || query.includes("内存") || query.includes("硬盘")) {
+          toast("已识别硬件升级服务，正在校验兼容方案");
+          setTimeout(() => openBooking("upgrade"), 260);
+        } else if (query.includes("远程")) {
+          state.serviceFamily = "remote";
+          render();
+          toast("已切换到远程即时服务，无需选择门店和时段");
+        } else if (query.includes("权益") || query.includes("Care")) {
+          state.serviceFamily = "entitlement";
+          render();
+          toast("已切换到权益保障服务");
+        } else if (query.includes("进度") || query.includes("预约") || query.includes("订单")) {
+          if (state.reservation) {
+            state.trackingOpen = true;
+            render();
+          } else {
+            state.messages.push({
+              id: Date.now(),
+              role: "assistant",
+              text: "当前还没有已提交的预约。你可以直接体验清灰或硬件升级服务预约。"
+            });
+            render();
+          }
+        }
+      }
+    });
+
+    document.addEventListener("submit", event => {
+      if (event.target.id === "chat-form") submitChat(event);
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "chat-input") {
+        event.target.style.height = "auto";
+        event.target.style.height = `${Math.min(event.target.scrollHeight, 96)}px`;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
